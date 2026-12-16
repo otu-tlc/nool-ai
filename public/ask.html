@@ -78,22 +78,16 @@
   .bot .katex { font-size:1.08em; }
   .math-src { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.92em; }
   .typing { display:flex; align-items:center; gap:12px; color:var(--ink-muted); font-style:italic; margin:0; }
-  /* Thinking icon: "Horizon", the nool tunnel in miniature. Arches rise over a floor that meets
-     at the vanishing point. Transparent background; colours from the nool backdrop. */
-  .think { width:36px; height:36px; flex:none; display:block; overflow:visible; }
-  .think .arch { fill:none; stroke-width:6.5; transform-box:view-box; transform-origin:50px 58px; opacity:0; animation:nool-arch 2.4s cubic-bezier(.3,0,.6,1) infinite; }
-  .think .arch:nth-of-type(1) { stroke:#0077CA; }
-  .think .arch:nth-of-type(2) { stroke:#7C6FE6; animation-delay:.8s; }
-  .think .arch:nth-of-type(3) { stroke:#2BB3EA; animation-delay:1.6s; }
-  .think .floor { fill:none; stroke:#003C71; stroke-width:3.5; opacity:.55; }
-  .think .edge { fill:none; stroke:#0077CA; stroke-width:6; }
-  .think .core { fill:#0077CA; transform-box:view-box; transform-origin:50px 58px; animation:nool-core 1.2s ease-in-out infinite alternate; }
-  @keyframes nool-arch { 0% { transform:scale(.1); opacity:0; } 15% { opacity:1; } 100% { transform:scale(1); opacity:0; } }
-  @keyframes nool-core { from { transform:scale(.8); } to { transform:scale(1.15); } }
+  /* Thinking icon: the orange corner "arrow" from the Ontario Tech shield, on its own.
+     The three squares pop in one after another, hold, then clear together. */
+  .think { width:26px; height:26px; flex:none; display:block; overflow:visible; }
+  .think rect { fill:#E75D2A; transform-box:fill-box; transform-origin:center; transform:scale(0); animation:arrow-pop 1.6s cubic-bezier(.34,1.56,.64,1) infinite; }
+  .think rect:nth-of-type(2) { animation-delay:.15s; }
+  .think rect:nth-of-type(3) { animation-delay:.3s; }
+  @keyframes arrow-pop { 0% { transform:scale(0); } 22%, 70% { transform:scale(1); } 85%, 100% { transform:scale(0); } }
   @media (prefers-reduced-motion: reduce) {
-    .think .arch, .think .core { animation:none; }
-    .think .arch { opacity:.9; }
-    .think .arch:nth-of-type(1) { transform:scale(.4); } .think .arch:nth-of-type(2) { transform:scale(.7); } .think .arch:nth-of-type(3) { transform:scale(1); }
+    .think rect { animation:arrow-fade 1.6s ease-in-out infinite alternate; transform:scale(1); }
+    @keyframes arrow-fade { from { opacity:.35; } to { opacity:1; } }
   }
 
   form { border-top:1px solid var(--line); padding:16px 32px; background:var(--surface); }
@@ -201,7 +195,7 @@
   var API = document.body.dataset.api || new URLSearchParams(location.search).get("api") || "";
   var log = document.getElementById("log"), form = document.getElementById("f"), q = document.getElementById("q"), send = document.getElementById("send"), scroller = document.getElementById("scroller");
   var history = [];
-  var THINK_SVG = '<svg class="think" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="arch" d="M8 58A42 42 0 0 1 92 58"/><path class="arch" d="M8 58A42 42 0 0 1 92 58"/><path class="arch" d="M8 58A42 42 0 0 1 92 58"/><path class="floor" d="M50 58L14 96M50 58L36 96M50 58L50 96M50 58L64 96M50 58L86 96"/><path class="edge" d="M50 58L2 80M50 58L98 80"/><circle class="core" cx="50" cy="58" r="6"/></svg>';
+  var THINK_SVG = '<svg class="think" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="10" height="10"/><rect x="10" y="0" width="10" height="10"/><rect x="10" y="10" width="10" height="10"/></svg>';
 
   function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
