@@ -12,6 +12,12 @@ Ontario Tech Student Learning Support · Teaching and Learning Centre. Prototype
 
 Tip sheets are loaded with `POST /admin/ingest` (needs the `UPLOAD_TOKEN` secret; delete the secret when you are done).
 
+## Analytics dashboard
+
+`https://nool-ai.otu-tlc.workers.dev/dashboard` shows visits, questions per day, busiest hours, most-cited tip sheets, Try Asking clicks, outcomes, referrers, answer time and MCP tool calls. It records counts only: never question text, IP addresses or visitor IDs. Data lives in the D1 database `nool-ai-analytics` (schema in `migrations/`) and is kept for 400 days.
+
+Turn it on by adding a `DASHBOARD_PASSWORD` secret to the Worker. Sign-in lasts 12 hours.
+
 ## How it works
 
 ```

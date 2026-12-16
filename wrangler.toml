@@ -15,6 +15,13 @@ type = "Text"
 globs = ["**/*.html", "**/*.svg"]
 fallthrough = true
 
+# Analytics (counts only; no question text, IPs or visitor IDs). Dashboard at /dashboard.
+[[d1_databases]]
+binding = "DB"
+database_name = "nool-ai-analytics"
+database_id = "da85f06b-12d0-42a0-91c2-e2b347463064"
+migrations_dir = "migrations"
+
 # Workers AI: embeddings for search, and the fallback chat model.
 [ai]
 binding = "AI"
@@ -26,3 +33,4 @@ DAILY_CAP = "400"
 # Secrets are set in the Cloudflare dashboard (or `npx wrangler secret put NAME`), never here:
 #   GEMINI_API_KEY  required for Gemini answers (without it, Workers AI answers)
 #   UPLOAD_TOKEN    optional; enables /admin/index and /admin/ingest while set
+#   DASHBOARD_PASSWORD  turns on the analytics dashboard at /dashboard
