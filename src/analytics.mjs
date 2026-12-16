@@ -50,6 +50,12 @@ export async function handleBeacon(req, env, ctx) {
   try {
     b = JSON.parse(await req.text());
   } catch {}
+  // Thumbs up/down on an answer: the vote, the model and the cited tip sheet titles only.
+  if (b.ev === "feedback" && (b.v === "up" || b.v === "down")) {
+    const sources = Array.isArray(b.sources) ? b.sources.filter((t) => typeof t === "string").slice(0, 8).map((t) => t.slice(0, 120)) : [];
+    logEvent(env, ctx, { kind: "feedback", outcome: b.v, model: typeof b.model === "string" ? b.model : null, n_sources: sources.length, sources, mobile: b.mobile == null ? null : !!b.mobile });
+    return new Response(null, { status: 204 });
+  }
   const kind = b.ev === "agree" ? "agree" : b.ev === "view" ? "view" : null;
   if (kind) {
     let ref = "direct";
@@ -173,6 +179,18 @@ async function summary(env, days) {
     all("SELECT latency_ms AS ms FROM events WHERE ts >= ? AND kind='chat' AND outcome='answered' AND latency_ms IS NOT NULL ORDER BY latency_ms", since),
     all("SELECT n_sources, sources FROM events WHERE ts >= ? AND kind='chat' AND outcome='answered'", since),
   ]);
+  const feedbackRows = await all("SELECT outcome, sources FROM events WHERE ts >= ? AND kind='feedback'", since);
+  const feedback = { up: 0, down: 0 };
+  const downBySource = {};
+  for (const r of feedbackRows) {
+    if (r.outcome !== "up" && r.outcome !== "down") continue;
+    feedback[r.outcome]++;
+    if (r.outcome === "down") {
+      let titles = [];
+      try { titles = JSON.parse(r.sources || "[]"); } catch {}
+      for (const t of titles.length ? titles : ["(no tip sheet cited)"]) downBySource[t] = (downBySource[t] || 0) + 1;
+    }
+  }
 
   const sources = {};
   let noSources = 0;
@@ -196,6 +214,8 @@ async function summary(env, days) {
     refs,
     devices: { mobile: devices.find((r) => r.mobile === 1)?.n || 0, desktop: devices.find((r) => r.mobile === 0)?.n || 0 },
     tools,
+    feedback,
+    notHelpful: Object.entries(downBySource).map(([title, n]) => ({ title, n })).sort((a, b) => b.n - a.n).slice(0, 10),
     latency: { median: pct(0.5), p90: pct(0.9) },
     answered: sourceRows.length,
     noSources,

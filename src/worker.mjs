@@ -38,6 +38,7 @@ import askPage from "../public/ask.html";
 import logoSvg from "../public/logo-reverse-on-future-blue.svg";
 import faviconSvg from "../public/favicon.svg";
 import { logEvent, handleBeacon, handleDashboard, chipFor } from "./analytics.mjs";
+import { normalize, status as hoursStatus, loadHours, setHoursCache, fmtTime, KV_HOURS } from "./hours.mjs";
 
 const KV_INDEX = "index";
 const KV_BUILT_AT = "index-built-at";
@@ -203,17 +204,94 @@ async function chat(req, env, ctx) {
     return Response.json({ error: limited[0] }, { status: 429, headers: CORS });
   }
   const started = Date.now();
-  try {
-    const result = await answer(env, body.messages);
+  const done = (result) => {
     const outcome = result.model === "safety" ? "crisis" : result.model === "none" ? "empty" : "answered";
     const titles = [...new Set((result.sources || []).map((s) => s.title))];
     logEvent(env, ctx, { ...base, outcome, model: result.model, latency_ms: Date.now() - started, n_sources: titles.length, sources: titles });
-    return Response.json(result, { headers: CORS });
-  } catch (e) {
-    console.error("chat failed", e?.message);
+  };
+  const failed = (e) => {
+    // A short ID ties the browser console message to the matching line in the Worker logs.
+    const requestId = crypto.randomUUID().slice(0, 8);
+    const stage = e?.stage || "worker";
+    // Strip anything that looks like a key, just in case a provider echoes one back.
+    const detail = String(e?.message || e).replace(/(key=|AIza)[\w-]+/g, "$1[redacted]").slice(0, 400);
+    console.error("chat failed", JSON.stringify({ requestId, stage, detail, status: e?.status ?? null, model: e?.model ?? null, hasGeminiKey: Boolean(env.GEMINI_API_KEY), hasAI: Boolean(env.AI), hasKV: Boolean(env.NOOL_KV) }));
+    if (e?.stack) console.error(e.stack);
     logEvent(env, ctx, { ...base, outcome: "error", latency_ms: Date.now() - started });
-    return Response.json({ error: "Sorry, something went wrong on our end. Please try again." }, { status: 502, headers: CORS });
+    return { error: "Sorry, something went wrong on our end. Please try again.", debug: { requestId, stage, detail } };
+  };
+
+  if (!body.stream) {
+    try {
+      const result = await answer(env, body.messages);
+      done(result);
+      return Response.json(result, { headers: CORS });
+    } catch (e) {
+      return Response.json(failed(e), { status: 502, headers: CORS });
+    }
   }
+
+  // Streaming: server-sent events. "delta" events carry text as the model writes it;
+  // one "done" event carries the final answer (citations renumbered) and its sources,
+  // or one "error" event says what went wrong.
+  const { readable, writable } = new TransformStream();
+  const writer = writable.getWriter();
+  const enc = new TextEncoder();
+  const send = (event, data) => writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)).catch(() => {});
+  // Hold back the start of the answer until it clearly isn't the [[CRISIS]] signal.
+  let held = "", open = false;
+  const onDelta = (t) => {
+    if (open) return send("delta", { t });
+    held += t;
+    if (/^\s*\[\[/.test(held) || held.length < 12) return;
+    open = true;
+    send("delta", { t: held });
+  };
+  const work = (async () => {
+    try {
+      const result = await answer(env, body.messages, { onDelta });
+      done(result);
+      await send("done", result);
+    } catch (e) {
+      await send("error", failed(e));
+    } finally {
+      await writer.close().catch(() => {});
+    }
+  })();
+  if (ctx?.waitUntil) ctx.waitUntil(work);
+  return new Response(readable, { headers: { ...CORS, "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+}
+
+// Study Hall hours, pushed by Apps Script from "Data Store for Drop-In Hours".
+// Needs the HOURS_TOKEN secret (the same value goes in the script's properties).
+async function uploadHours(req, env) {
+  if (!env.HOURS_TOKEN || !env.NOOL_KV) return new Response("Not found", { status: 404 });
+  const auth = req.headers.get("authorization") || "";
+  if (!auth.startsWith("Bearer ") || !(await tokenMatches(auth.slice(7), env.HOURS_TOKEN))) return new Response("Unauthorized", { status: 401 });
+  let raw;
+  try {
+    raw = await req.json();
+  } catch {
+    return Response.json({ error: "Body must be JSON" }, { status: 400 });
+  }
+  const data = normalize(raw);
+  if (!data.regular.length) return Response.json({ error: "No usable Regular Hours rows; hours not replaced.", skipped: data.skipped }, { status: 422 });
+  await env.NOOL_KV.put(KV_HOURS, JSON.stringify(data));
+  setHoursCache(data);
+  const st = hoursStatus(data);
+  return Response.json({ ok: true, regular: data.regular.length, deviations: data.deviations.length, links: Object.keys(data.links).length, skipped: data.skipped, openNow: st.openNow.map((x) => x.subject) });
+}
+
+// Public, read-only: what's open now and the next 7 days (for testing, signage or nool).
+async function hoursFeed(env) {
+  const data = await loadHours(env);
+  if (!data) return Response.json({ error: "No hours uploaded yet." }, { status: 404, headers: CORS });
+  const st = hoursStatus(data);
+  const out = (s) => ({ subject: s.subject, start: fmtTime(s.start), end: fmtTime(s.end), mode: s.mode, cancelled: s.cancelled, changed: s.changed });
+  return Response.json(
+    { updatedAt: st.updatedAt, now: st.now, openNow: st.openNow.map(out), days: st.days.map((d) => ({ date: d.date, label: d.label, sessions: d.sessions.map(out) })), links: st.links },
+    { headers: { ...CORS, "cache-control": "public, max-age=60" } }
+  );
 }
 
 export default {
@@ -252,6 +330,8 @@ export default {
     if (pathname === "/e" && req.method === "POST") return handleBeacon(req, env, ctx);
     if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return handleDashboard(req, env);
     if (pathname === "/chat" && req.method === "POST") return chat(req, env, ctx);
+    if (pathname === "/admin/hours" && req.method === "POST") return uploadHours(req, env);
+    if (pathname === "/hours" && req.method === "GET") return hoursFeed(env);
     if (pathname === "/admin/ingest" && req.method === "POST") return ingest(req, env);
     if (pathname === "/logo.svg" || pathname === "/favicon.svg" || pathname === "/favicon.ico") {
       return new Response(pathname === "/logo.svg" ? logoSvg : faviconSvg, {
