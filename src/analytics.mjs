@@ -1,4 +1,4 @@
-// Privacy-first analytics for Ask nool.
+// Privacy-first analytics for Ask Hunter.
 // Records counts only: no question text, no answer text, no IP addresses, no visitor IDs.
 // Stored in D1 (binding DB). The dashboard at /dashboard is protected by DASHBOARD_PASSWORD.
 
@@ -102,7 +102,7 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">
 
 function loginPage(message = "") {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in | Ask nool analytics</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Sign in | Ask Hunter analytics</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap">
 <style>
 body{margin:0;font:300 16px/24px "Ubuntu",Arial,sans-serif;color:#414042;background:#F3F1F0;min-height:100vh;display:flex;flex-direction:column}
@@ -114,7 +114,7 @@ label{display:block;font-weight:500;margin-bottom:6px}input{width:100%;box-sizin
 button{margin-top:16px;width:100%;background:#003C71;color:#fff;border:0;padding:12px;font:500 16px/24px "Ubuntu",Arial,sans-serif;cursor:pointer}button:hover{background:#00283C}
 :focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #0077CA}.msg{color:#B3261E;font-weight:400;margin:0 0 12px}
 </style></head><body><header><img src="/logo.svg" alt="Ontario Tech University"></header>
-<main><form method="post" action="/dashboard/login"><h1>Ask nool analytics</h1><div class="rule" aria-hidden="true"></div>
+<main><form method="post" action="/dashboard/login"><h1>Ask Hunter analytics</h1><div class="rule" aria-hidden="true"></div>
 ${message ? `<p class="msg" role="alert">${esc(message)}</p>` : ""}
 <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
 <button type="submit">Sign in</button></form></main></body></html>`;

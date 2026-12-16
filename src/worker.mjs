@@ -19,7 +19,7 @@
 //   POST /mcp          MCP (Streamable HTTP, stateless)
 //   GET  /             "Add nool to your AI assistant" page
 //   GET  /health       index size and build date
-//   GET  /ask          the "Ask nool" chat page
+//   GET  /ask          the "Ask Hunter" chat page
 //   POST /chat         chatbot API: { messages: [{role, content}] } -> { answer, sources }
 //   POST /admin/index  replace the MCP index (only when the UPLOAD_TOKEN secret is set)
 //   POST /admin/ingest add tip sheets / nool pages to the chatbot knowledge base (UPLOAD_TOKEN)
@@ -179,7 +179,7 @@ async function overLimit(req, env) {
     const key = `chat-count-${new Date().toISOString().slice(0, 10)}`;
     const count = Number((await env.NOOL_KV.get(key)) || 0);
     const cap = Number(env.DAILY_CAP || 400);
-    if (count >= cap) return ["Ask nool has reached its limit for today. Please try again tomorrow, or drop in to Study Hall.", "daily_cap"];
+    if (count >= cap) return ["Ask Hunter has reached its limit for today. Please try again tomorrow, or drop in to Study Hall.", "daily_cap"];
     await env.NOOL_KV.put(key, String(count + 1), { expirationTtl: 3 * 24 * 3600 });
   }
   return null;
