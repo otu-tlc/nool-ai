@@ -78,20 +78,22 @@
   .bot .katex { font-size:1.08em; }
   .math-src { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.92em; }
   .typing { display:flex; align-items:center; gap:12px; color:var(--ink-muted); font-style:italic; margin:0; }
-  /* Thinking icon: a simplified nool backdrop. Rings flow out of the tunnel over a converging floor. */
-  .think { width:40px; height:40px; flex:none; display:block; }
-  .think .ring { fill:none; transform-box:view-box; transform-origin:20px 17px; animation:nool-ring 2.4s cubic-bezier(.35,0,.65,1) infinite; opacity:0; }
-  .think .ring:nth-of-type(2) { animation-delay:.6s; }
-  .think .ring:nth-of-type(3) { animation-delay:1.2s; }
-  .think .ring:nth-of-type(4) { animation-delay:1.8s; }
-  .think .core { transform-box:view-box; transform-origin:20px 17px; animation:nool-core 1.2s ease-in-out infinite alternate; }
-  @keyframes nool-ring { 0% { transform:scale(.06); opacity:0; } 15% { opacity:1; } 100% { transform:scale(1.25); opacity:0; } }
-  @keyframes nool-core { from { opacity:.65; transform:scale(.85); } to { opacity:1; transform:scale(1.1); } }
+  /* Thinking icon: "Horizon", the nool tunnel in miniature. Arches rise over a floor that meets
+     at the vanishing point. Transparent background; colours from the nool backdrop. */
+  .think { width:36px; height:36px; flex:none; display:block; overflow:visible; }
+  .think .arch { fill:none; stroke-width:6.5; transform-box:view-box; transform-origin:50px 58px; opacity:0; animation:nool-arch 2.4s cubic-bezier(.3,0,.6,1) infinite; }
+  .think .arch:nth-of-type(1) { stroke:#0077CA; }
+  .think .arch:nth-of-type(2) { stroke:#7C6FE6; animation-delay:.8s; }
+  .think .arch:nth-of-type(3) { stroke:#2BB3EA; animation-delay:1.6s; }
+  .think .floor { fill:none; stroke:#003C71; stroke-width:3.5; opacity:.55; }
+  .think .edge { fill:none; stroke:#0077CA; stroke-width:6; }
+  .think .core { fill:#0077CA; transform-box:view-box; transform-origin:50px 58px; animation:nool-core 1.2s ease-in-out infinite alternate; }
+  @keyframes nool-arch { 0% { transform:scale(.1); opacity:0; } 15% { opacity:1; } 100% { transform:scale(1); opacity:0; } }
+  @keyframes nool-core { from { transform:scale(.8); } to { transform:scale(1.15); } }
   @media (prefers-reduced-motion: reduce) {
-    .think .ring, .think .core { animation:none; }
-    .think .ring { opacity:.8; }
-    .think .ring:nth-of-type(1) { transform:scale(.3); } .think .ring:nth-of-type(2) { transform:scale(.55); }
-    .think .ring:nth-of-type(3) { transform:scale(.8); } .think .ring:nth-of-type(4) { transform:scale(1.05); }
+    .think .arch, .think .core { animation:none; }
+    .think .arch { opacity:.9; }
+    .think .arch:nth-of-type(1) { transform:scale(.4); } .think .arch:nth-of-type(2) { transform:scale(.7); } .think .arch:nth-of-type(3) { transform:scale(1); }
   }
 
   form { border-top:1px solid var(--line); padding:16px 32px; background:var(--surface); }
@@ -199,7 +201,7 @@
   var API = document.body.dataset.api || new URLSearchParams(location.search).get("api") || "";
   var log = document.getElementById("log"), form = document.getElementById("f"), q = document.getElementById("q"), send = document.getElementById("send"), scroller = document.getElementById("scroller");
   var history = [];
-  var THINK_SVG = '<svg class="think" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><radialGradient id="nt-bg" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#0a5f8f"/><stop offset=".45" stop-color="#06345a"/><stop offset="1" stop-color="#021a30"/></radialGradient><radialGradient id="nt-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8fbff"/><stop offset=".35" stop-color="#5fe0ff"/><stop offset="1" stop-color="#1fa6e0" stop-opacity="0"/></radialGradient><clipPath id="nt-sky"><path d="M0 0H40V27L20 17L0 27Z"/></clipPath></defs><rect width="40" height="40" fill="url(#nt-bg)"/><g clip-path="url(#nt-sky)" stroke-width="1.1"><circle class="ring" cx="20" cy="17" r="17" stroke="#47d4ff"/><circle class="ring" cx="20" cy="17" r="17" stroke="#9d8cff"/><circle class="ring" cx="20" cy="17" r="17" stroke="#47d4ff"/><circle class="ring" cx="20" cy="17" r="17" stroke="#7ab8ff"/></g><g stroke="#3f8fd8" stroke-width=".45" opacity=".75"><path d="M20 17L-6 40M20 17L4 40M20 17L12 40M20 17L17.5 40M20 17L22.5 40M20 17L28 40M20 17L36 40M20 17L46 40"/></g><path d="M20 17L0 27M20 17L40 27" stroke="#5fe0ff" stroke-width=".8"/><circle class="core" cx="20" cy="17" r="4" fill="url(#nt-glow)"/></svg>';
+  var THINK_SVG = '<svg class="think" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="arch" d="M8 58A42 42 0 0 1 92 58"/><path class="arch" d="M8 58A42 42 0 0 1 92 58"/><path class="arch" d="M8 58A42 42 0 0 1 92 58"/><path class="floor" d="M50 58L14 96M50 58L36 96M50 58L50 96M50 58L64 96M50 58L86 96"/><path class="edge" d="M50 58L2 80M50 58L98 80"/><circle class="core" cx="50" cy="58" r="6"/></svg>';
 
   function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
