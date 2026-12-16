@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ask nool analytics | Student Learning Support</title>
+<title>Ask Hunter analytics | Student Learning Support</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap">
 <style>
@@ -58,11 +58,11 @@
 <body>
 <header class="masthead">
   <img src="/logo.svg" alt="Ontario Tech University"><span class="name">nool</span>
-  <nav aria-label="Dashboard"><a href="/ask">Ask nool</a><a href="/dashboard/logout">Sign out</a></nav>
+  <nav aria-label="Dashboard"><a href="/ask">Ask Hunter</a><a href="/dashboard/logout">Sign out</a></nav>
 </header>
 <main>
   <div class="head">
-    <div><h1>Ask nool analytics</h1><div class="rule" aria-hidden="true"></div></div>
+    <div><h1>Ask Hunter analytics</h1><div class="rule" aria-hidden="true"></div></div>
     <div class="range" role="group" aria-label="Date range">
       <button type="button" data-days="7">7 days</button>
       <button type="button" data-days="30" aria-pressed="true">30 days</button>
@@ -73,7 +73,7 @@
   <p class="note" id="note">Loading…</p>
   <div id="out"></div>
 </main>
-<footer>Counts only: Ask nool never stores what students type, their IP addresses or any visitor ID. Times are Toronto time.</footer>
+<footer>Counts only: Ask Hunter never stores what students type, their IP addresses or any visitor ID. Times are Toronto time.</footer>
 <div class="tip" id="tip" role="status"></div>
 
 <script>
@@ -187,7 +187,7 @@
         card("When students ask", "Questions by hour of the day, Toronto time.", '<div id="hours"></div>') +
         card("Try Asking clicks", "How often each suggested question was used.", barList(d.chips, "chip", "No suggestions clicked yet.")) +
         card("How questions ended", "", barList(d.outcomes.map(function (r) { return { label: OUTCOME[r.outcome] || r.outcome, n: r.n }; }), "label", "No questions yet.", C.chats)) +
-        card("Where visitors came from", "The site that linked to Ask nool. “direct” means a typed link, bookmark or app.", barList(d.refs.map(function (r) { return { ref: r.ref, n: r.n }; }), "ref", "No visits yet.")) +
+        card("Where visitors came from", "The site that linked to Ask Hunter. “direct” means a typed link, bookmark or app.", barList(d.refs.map(function (r) { return { ref: r.ref, n: r.n }; }), "ref", "No visits yet.")) +
         card("Answer model", "", barList(d.models.map(function (r) { return { m: MODEL[r.model] || r.model, n: r.n }; }), "m", "No answers yet.", C.chats)) +
         card("AI assistant connections (MCP)", "Tool calls from Claude, ChatGPT and other assistants connected to nool.", barList(d.tools.map(function (r) { return { tool: r.tool, n: r.n }; }), "tool", "No assistant calls yet.")) +
       "</div>";
