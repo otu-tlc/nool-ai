@@ -49,7 +49,7 @@ const capped = await post("/chat", { messages: [{ role: "user", content: "hi aga
 console.log("DAILY CAP, 4th message:", capped.status, (await capped.json()).error);
 assert.equal(capped.status, 429);
 const ask = await call("/ask");
-assert.equal(ask.status, 200); assert.match(await ask.text(), /Ask nool/);
+assert.equal(ask.status, 200); assert.match(await ask.text(), /Ask Hunter/);
 const mcp = await (await post("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" })).json();
 assert.equal(mcp.result.tools.length, 3);
 const health = await (await call("/health")).json();
