@@ -1,4 +1,4 @@
-# nool AI (prototype): Ask nool chatbot and nool MCP server
+# nool AI (prototype): Ask Hunter chatbot and nool MCP server
 
 A small, read-only [MCP](https://modelcontextprotocol.io) server that lets AI assistants (Claude, ChatGPT and others that support custom connectors) search **nool**, Ontario Tech University's study-resource site, and point students to the official video lesson or tip sheet for what they're studying.
 
@@ -6,7 +6,7 @@ Ontario Tech Student Learning Support · Teaching and Learning Centre. Prototype
 
 **Live:** `https://nool-ai.otu-tlc.workers.dev/mcp` (Cloudflare Workers, free plan)
 
-## Ask nool chatbot
+## Ask Hunter chatbot
 
 `https://nool-ai.otu-tlc.workers.dev/ask` is a student-facing chat page in the Ontario Tech design system. It answers from SLS's own Math and Coding and Programming tip sheets (retrieved from Workers KV with Workers AI embeddings), cites them, and uses Gemini when `GEMINI_API_KEY` is set (Workers AI otherwise). Math renders with KaTeX. Guardrails: no answers to graded work, a fixed crisis message (draft, pending SLS approval), a per-IP rate limit, and a daily cap (`DAILY_CAP`). Students see a disclaimer they accept before chatting.
 

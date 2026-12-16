@@ -1,4 +1,4 @@
-# nool AI (Ask nool chatbot + nool MCP server): Cloudflare Worker config
+# nool AI (Ask Hunter chatbot + nool MCP server): Cloudflare Worker config
 # Deploy with: npx wrangler deploy
 name = "nool-ai"
 main = "src/worker.mjs"
