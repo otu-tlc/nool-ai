@@ -180,11 +180,13 @@
         kpi("Typical answer time", sec(d.latency.median), "90% within " + sec(d.latency.p90)) +
         kpi("No matching tip sheet", pct(d.noSources, answered), fmt(d.noSources) + " answers without a source") +
         kpi("Mobile visits", pct(d.devices.mobile, d.devices.mobile + d.devices.desktop), "") +
+        kpi("Rated helpful", d.feedback ? pct(d.feedback.up, d.feedback.up + d.feedback.down) : "–", d.feedback ? fmt(d.feedback.up) + " 👍 · " + fmt(d.feedback.down) + " 👎" : "") +
       "</div>" +
       '<div class="grid">' +
         card("Visits and questions per day", "", '<div class="legend"><span><i style="background:' + C.views + '"></i>Page visits</span><span><i style="background:' + C.chats + '"></i>Questions</span></div><div id="daily"></div>', true) +
         card("Most-cited tip sheets", "Which SLS tip sheets answers drew on. A good guide to what students are studying.", barList(d.topSources.map(function (r) { return { title: r.title, n: r.n }; }), "title", "No cited tip sheets yet.")) +
         card("When students ask", "Questions by hour of the day, Toronto time.", '<div id="hours"></div>') +
+        card("Answers rated not helpful", "Which tip sheets the thumbs-down answers cited. Worth a look when one keeps coming up.", barList((d.notHelpful || []).map(function (r) { return { title: r.title, n: r.n }; }), "title", "No thumbs-down yet.")) +
         card("Try Asking clicks", "How often each suggested question was used.", barList(d.chips, "chip", "No suggestions clicked yet.")) +
         card("How questions ended", "", barList(d.outcomes.map(function (r) { return { label: OUTCOME[r.outcome] || r.outcome, n: r.n }; }), "label", "No questions yet.", C.chats)) +
         card("Where visitors came from", "The site that linked to Ask Hunter. “direct” means a typed link, bookmark or app.", barList(d.refs.map(function (r) { return { ref: r.ref, n: r.n }; }), "ref", "No visits yet.")) +

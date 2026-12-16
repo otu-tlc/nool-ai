@@ -90,6 +90,30 @@
     @keyframes arrow-fade { from { opacity:.35; } to { opacity:1; } }
   }
 
+  /* Streaming caret, shown while an answer is still being written */
+  .caret { display:inline-block; width:8px; height:1.1em; background:var(--simcoe-blue); vertical-align:text-bottom; margin-left:2px; animation:caret-blink 1s steps(2, start) infinite; }
+  @keyframes caret-blink { to { visibility:hidden; } }
+  @media (prefers-reduced-motion: reduce) { .caret { animation:none; } }
+
+  /* Thumbs up/down under each answer */
+  .fb { display:flex; align-items:center; gap:4px; margin-top:12px; font-size:13px; line-height:18px; font-weight:400; color:var(--ink-muted); }
+  .fb > span:first-child { margin-right:4px; }
+  .fb-btn { background:none; border:1px solid transparent; border-radius:2px; padding:6px; line-height:0; color:var(--ink-muted); cursor:pointer; }
+  .fb-btn svg { width:18px; height:18px; fill:currentColor; }
+  .fb-btn:hover:not(:disabled) { color:var(--heading); background:#fff; border-color:var(--line); }
+  .fb-btn[aria-pressed="true"] { color:var(--heading); background:#fff; border-color:var(--heading); }
+  .fb-btn:disabled { cursor:default; }
+  .fb-btn:disabled:not([aria-pressed="true"]) { opacity:.45; }
+  .fb-thanks { margin-left:8px; }
+
+  /* New conversation */
+  .intro-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .new-btn { margin-left:auto; display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--action); border:1px solid var(--action); padding:8px 16px; font:500 15px/20px var(--font); cursor:pointer; }
+  .new-btn svg { width:16px; height:16px; fill:currentColor; }
+  .new-btn:hover:not(:disabled) { background:var(--surface-tint); }
+  .new-btn:disabled { opacity:.5; cursor:default; }
+  .new-btn[hidden] { display:none; }
+
   form { border-top:1px solid var(--line); padding:16px 32px; background:var(--surface); }
   .row { max-width:56rem; display:flex; gap:12px; align-items:flex-end; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
@@ -126,6 +150,7 @@
     body.started .intro p { display:none; } body.started .rule { margin-bottom:0; }
     #scroller { overflow:visible; padding:12px 16px 16px; }
     .user { max-width:92%; }
+    .new-btn { padding:6px 12px; font-size:14px; }
     form { position:sticky; bottom:0; padding:12px 16px; }
     footer { padding:12px 16px; }
   }
@@ -157,7 +182,10 @@
 
   <main class="chat" id="main">
     <div class="intro">
-      <h1>Ask Hunter</h1>
+      <div class="intro-row">
+        <h1>Ask Hunter</h1>
+        <button type="button" class="new-btn" id="new" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>New conversation</button>
+      </div>
       <div class="rule" aria-hidden="true"></div>
     </div>
     <div id="scroller">
@@ -194,11 +222,14 @@
   // Same origin by default; set data-api on <body> (or ?api=) when this page is hosted elsewhere, e.g. GitHub Pages.
   var API = document.body.dataset.api || new URLSearchParams(location.search).get("api") || "";
   var log = document.getElementById("log"), form = document.getElementById("f"), q = document.getElementById("q"), send = document.getElementById("send"), scroller = document.getElementById("scroller");
-  var history = [];
   var THINK_SVG = '<svg class="think" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="10" height="10"/><rect x="10" y="0" width="10" height="10"/><rect x="10" y="10" width="10" height="10"/></svg>';
 
   function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
+  function safeUrl(u) { return /^(https?:\/\/|mailto:[^\s@]+@[^\s@]+$)/i.test(u) ? u : "#"; }
+  function link(u, t) {
+    var ext = /^https?:/i.test(u);
+    return '<a href="' + safeUrl(u) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + t + "</a>";
+  }
 
   // Minimal, safe Markdown: everything is escaped first; math is left for KaTeX.
   // Math is pulled out before any Markdown runs, so multi-line display equations stay whole
@@ -225,7 +256,11 @@
     var html = esc(text)
       .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[^*\\])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
-      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, t, u) { return '<a href="' + safeUrl(u) + '" target="_blank" rel="noopener">' + t + "</a>"; })
+      // [text](https://...) and [text](mailto:...); each finished link is stashed so the bare-link pass below skips it.
+      .replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/gi, function (_, t, u) { return stash(link(u, t)); })
+      // Bare URLs and email addresses. Trailing punctuation stays outside the link.
+      .replace(/https?:\/\/[^\s<]+/gi, function (u) { var tail = (u.match(/[.,;:!?)]+$/) || [""])[0]; u = u.slice(0, u.length - tail.length); return stash(link(u, u)) + tail; })
+      .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, function (e) { var tail = (e.match(/\.+$/) || [""])[0]; e = e.slice(0, e.length - tail.length); return stash(link("mailto:" + e, e)) + tail; })
       .replace(/\[(\d{1,2})\]/g, function (m, n) { return n <= nSources ? '<a class="cite" href="#" data-n="' + n + '" aria-label="Source ' + n + '">[' + n + "]</a>" : m; });
     var lines = html.split("\n"), out = [], list = null;
     lines.forEach(function (line) {
@@ -264,42 +299,209 @@
     return d;
   }
 
-  function ask(text) {
-    text = text.trim();
-    if (!text || send.disabled) return;
-    document.body.classList.add("started");
-    add("user", text);
-    history.push({ role: "user", content: text });
-    q.value = ""; q.style.height = "";
-    send.disabled = true;
-    var wait = add("bot", '<p class="typing">' + THINK_SVG + '<span>Thinking…</span></p>');
-    fetch(API + "/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8), mobile: isMobile }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again."); return data; }); })
-      .then(function (data) {
-        var srcs = data.sources || [];
-        var prefix = "src-" + log.children.length + "-";
-        var html = md(data.answer || "", srcs.length);
-        if (srcs.length) {
-          html += '<div class="sources"><h2>Sources</h2><ol>' + srcs.map(function (s, i) {
-            return '<li id="' + prefix + (i + 1) + '"><a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + (s.heading ? ": " + esc(s.heading) : "") + '</a> <span class="kind">(' + esc(s.type || "nool") + ")</span></li>";
-          }).join("") + "</ol></div>";
-        }
-        wait.innerHTML = html;
-        wait.querySelectorAll(".cite").forEach(function (a) {
-          a.addEventListener("click", function (e) { e.preventDefault(); var t = document.getElementById(prefix + a.dataset.n); if (t) t.querySelector("a").focus(); });
-        });
-        upgradeMath(wait);
-        history.push({ role: "assistant", content: data.answer || "" });
-      })
-      .catch(function (e) { wait.innerHTML = "<p>" + esc(e.message) + "</p>"; })
-      .finally(function () { send.disabled = false; q.focus(); scroller.scrollTop = scroller.scrollHeight; });
+  // ---------- The conversation, kept for this browser tab ----------
+  // sessionStorage: survives a refresh, cleared when the tab closes, so a shared lab
+  // computer doesn't keep the last student's questions. Never sent anywhere.
+  var STORE = "askhunter-convo";
+  var turns = []; // { role, content, sources?, model?, rateable?, fb? }
+  function save() { try { sessionStorage.setItem(STORE, JSON.stringify(turns.slice(-40))); } catch (e) {} }
+  function restore() {
+    try {
+      var t = JSON.parse(sessionStorage.getItem(STORE) || "[]");
+      if (!Array.isArray(t)) return [];
+      t = t.filter(function (x) { return x && (x.role === "user" || x.role === "assistant") && typeof x.content === "string"; });
+      while (t.length && t[t.length - 1].role === "user") t.pop(); // a question whose answer never arrived
+      return t;
+    } catch (e) { return []; }
+  }
+  var newBtn = document.getElementById("new");
+  function setStarted(on) { document.body.classList.toggle("started", on); newBtn.hidden = !on; }
+
+  // ---------- Thumbs up/down ----------
+  var THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
+  function addFeedback(el, turn) {
+    var row = document.createElement("div");
+    row.className = "fb";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Rate this answer");
+    row.innerHTML = '<span>Was this helpful?</span>' +
+      '<button type="button" class="fb-btn" data-v="up" aria-label="Helpful" aria-pressed="false">' + THUMB + "</button>" +
+      '<button type="button" class="fb-btn" data-v="down" aria-label="Not helpful" aria-pressed="false" style="transform:rotate(180deg)">' + THUMB + "</button>" +
+      '<span class="fb-thanks" aria-live="polite"></span>';
+    var btns = row.querySelectorAll(".fb-btn"), thanks = row.querySelector(".fb-thanks");
+    function lock(v) {
+      btns.forEach(function (b) { b.disabled = true; b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"); });
+      thanks.textContent = v === "up" ? "Thanks for letting us know." : "Thanks. This helps us improve Hunter.";
+    }
+    if (turn.fb) lock(turn.fb);
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (turn.fb) return;
+        turn.fb = b.dataset.v;
+        save();
+        lock(turn.fb);
+        // Only the vote, the model and the cited tip sheet titles; never the question or answer.
+        beacon("feedback", { v: turn.fb, model: turn.model || null, sources: (turn.sources || []).map(function (x) { return x.title; }) });
+      });
+    });
+    el.appendChild(row);
   }
 
-  // Anonymous counts for the SLS analytics dashboard: a page view and a disclaimer accept.
-  // No question text, IP address or visitor ID is ever sent.
+  // ---------- Rendering answers ----------
+  var answerCount = 0;
+  function renderAnswer(el, turn) {
+    var srcs = turn.sources || [];
+    var prefix = "src-" + (++answerCount) + "-";
+    var html = md(turn.content || "", srcs.length);
+    if (srcs.length) {
+      html += '<div class="sources"><h2>Sources</h2><ol>' + srcs.map(function (x, i) {
+        return '<li id="' + prefix + (i + 1) + '"><a href="' + safeUrl(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + (x.heading ? ": " + esc(x.heading) : "") + '</a> <span class="kind">(' + esc(x.type || "nool") + ")</span></li>";
+      }).join("") + "</ol></div>";
+    }
+    el.innerHTML = html;
+    el.querySelectorAll(".cite").forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); var t = document.getElementById(prefix + a.dataset.n); if (t) t.querySelector("a").focus(); });
+    });
+    upgradeMath(el);
+    if (turn.rateable) addFeedback(el, turn);
+  }
+
+  // While streaming, citation numbers aren't final yet, so they're hidden until the answer is done.
+  function stripCites(t) { return t.replace(/(\$\$[\s\S]*?\$\$|\$[^$\n]*\$)|\[\d{1,2}(?:\s*,\s*\d{1,2})*\]/g, function (m, math) { return math || ""; }); }
+  var CARET = '<span class="caret" aria-hidden="true"></span>';
+  function withCaret(html) { return /<\/p>$/.test(html) ? html.replace(/<\/p>$/, CARET + "</p>") : html + CARET; }
+
+  function logged(message) { var e = new Error(message); e.logged = true; return e; }
+
+  // Reads the server-sent events from /chat: "delta" (text as it's written), then "done" or "error".
+  function readStream(r, onDelta) {
+    var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", result = null, failure = null;
+    function handle(block) {
+      var ev = "message", data = "";
+      block.split(/\r?\n/).forEach(function (l) { if (l.indexOf("event:") === 0) ev = l.slice(6).trim(); else if (l.indexOf("data:") === 0) data += l.slice(5).trim(); });
+      if (!data) return;
+      var obj;
+      try { obj = JSON.parse(data); } catch (e) { return; }
+      if (ev === "delta") onDelta(obj.t || "");
+      else if (ev === "done") result = obj;
+      else if (ev === "error") failure = obj;
+    }
+    function pump() {
+      return reader.read().then(function (x) {
+        if (x.value) buf += dec.decode(x.value, { stream: true });
+        var i;
+        while ((i = buf.search(/\r?\n\r?\n/)) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i).replace(/^\r?\n\r?\n/, ""); }
+        if (!x.done) return pump();
+        if (buf.trim()) handle(buf);
+        if (failure) {
+          var d = failure.debug || {};
+          console.error("[Ask Hunter] /chat failed", { stage: d.stage, detail: d.detail, requestId: d.requestId, hint: d.requestId ? "Search the Worker logs for requestId " + d.requestId + "." : undefined });
+          throw logged(failure.error || "Something went wrong. Please try again.");
+        }
+        if (!result) {
+          console.error("[Ask Hunter] The answer stream ended before it finished (the connection dropped or the Worker timed out). Check the Worker logs.");
+          throw logged("The answer was cut off. Please try again.");
+        }
+        return result;
+      });
+    }
+    return pump();
+  }
+
+  // Non-streaming responses: errors (rate limits, bad requests) or an older Worker.
+  function readJson(r) {
+    return r.text().then(function (raw) {
+      var data = null;
+      try { data = JSON.parse(raw); } catch (e) {}
+      if (!r.ok || !data) {
+        // Details for whoever has DevTools open; students only see the friendly message.
+        var info = { status: r.status + " " + r.statusText, url: r.url };
+        if (data && data.debug) { info.stage = data.debug.stage; info.detail = data.debug.detail; info.requestId = data.debug.requestId; }
+        else if (data && data.error) { info.serverMessage = data.error; }
+        else { info.body = raw.slice(0, 500); info.hint = "The response was not JSON. A Cloudflare error page here usually means the Worker crashed or timed out; check the Worker logs."; }
+        if (r.status === 429) info.hint = "Rate limit: per-visitor (15 messages / 10 min) or the daily cap (DAILY_CAP).";
+        if (info.requestId) info.hint = "Search the Worker logs for requestId " + info.requestId + ".";
+        console.error("[Ask Hunter] /chat failed", info);
+        throw logged((data && data.error) || "Something went wrong. Please try again.");
+      }
+      return data;
+    });
+  }
+
+  var busy = false;
+  function ask(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true; send.disabled = true; newBtn.disabled = true;
+    setStarted(true);
+    add("user", text);
+    turns.push({ role: "user", content: text });
+    save();
+    q.value = ""; q.style.height = "";
+    var wait = add("bot", '<p class="typing">' + THINK_SVG + '<span>Thinking…</span></p>');
+    var raw = "", frame = 0;
+    function paint() {
+      frame = 0;
+      var nearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+      wait.innerHTML = withCaret(md(stripCites(raw), 0));
+      if (nearBottom) scroller.scrollTop = scroller.scrollHeight;
+    }
+    function onDelta(t) { raw += t; if (!frame) frame = requestAnimationFrame(paint); }
+    log.setAttribute("aria-busy", "true"); // screen readers hear the finished answer, not every word
+    var history = turns.slice(-8).map(function (x) { return { role: x.role, content: x.content }; });
+    fetch(API + "/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history, mobile: isMobile, stream: true }) })
+      .then(function (r) {
+        var ct = r.headers.get("content-type") || "";
+        if (r.ok && ct.indexOf("text/event-stream") >= 0 && r.body && r.body.getReader) return readStream(r, onDelta);
+        return readJson(r);
+      }, function (e) {
+        console.error("[Ask Hunter] Could not reach " + API + "/chat. This is usually a network problem, a CORS block, or the Worker being down.", e);
+        throw logged("Couldn't reach Ask Hunter. Check your connection and try again.");
+      })
+      .then(function (data) {
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+        var turn = { role: "assistant", content: data.answer || "", sources: data.sources || [], model: data.model || null, rateable: data.model !== "safety" && data.model !== "none" };
+        renderAnswer(wait, turn);
+        turns.push(turn);
+        save();
+      })
+      .catch(function (e) {
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+        if (!e.logged) console.error("[Ask Hunter] The answer arrived but could not be shown (a bug in this page).", e);
+        wait.innerHTML = "<p>" + esc(e.logged ? e.message : "Something went wrong showing that answer. Please try again.") + "</p>";
+        // Forget the unanswered question so the next one isn't sent as a double question.
+        if (turns.length && turns[turns.length - 1].role === "user") { turns.pop(); save(); }
+      })
+      .finally(function () {
+        busy = false; send.disabled = false; newBtn.disabled = false;
+        log.setAttribute("aria-busy", "false");
+        q.focus(); scroller.scrollTop = scroller.scrollHeight;
+      });
+  }
+
+  newBtn.addEventListener("click", function () {
+    if (busy) return;
+    turns = []; save();
+    log.innerHTML = "";
+    setStarted(false);
+    q.focus();
+  });
+
+  // Bring back this tab's conversation after a refresh.
+  turns = restore();
+  if (turns.length) {
+    setStarted(true);
+    turns.forEach(function (t) { if (t.role === "user") add("user", t.content); else renderAnswer(add("bot", ""), t); });
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  // Anonymous counts for the SLS analytics dashboard: a page view, a disclaimer accept and
+  // answer ratings. No question text, IP address or visitor ID is ever sent.
   var isMobile = window.matchMedia("(max-width: 800px)").matches;
-  function beacon(ev) {
-    var data = JSON.stringify({ ev: ev, ref: document.referrer || "", mobile: isMobile });
+  function beacon(ev, extra) {
+    var body = { ev: ev, ref: document.referrer || "", mobile: isMobile };
+    for (var k in extra || {}) body[k] = extra[k];
+    var data = JSON.stringify(body);
     try { if (!(navigator.sendBeacon && navigator.sendBeacon(API + "/e", new Blob([data], { type: "text/plain" })))) fetch(API + "/e", { method: "POST", body: data, keepalive: true }); } catch (e) {}
   }
   beacon("view");
