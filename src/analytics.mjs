@@ -9,7 +9,7 @@ import dashboardPage from "../public/dashboard.html";
 export const CHIPS = [
   "How does integration by parts work?",
   "What's the difference between BFS and DFS?",
-  "How do I cite a website in APA style?",
+  "How do I paraphrase a source without plagiarizing?",
   "How do I book a one-on-one appointment?",
 ];
 
