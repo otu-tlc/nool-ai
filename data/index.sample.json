@@ -1,0 +1,324 @@
+{
+ "note": "Hand-made sample of real nool pages (Dec 2026) for local testing. Tip sheet PDFs are not included; the live crawl picks them up.",
+ "pages": [
+  {
+   "url": "https://nool.ontariotechu.ca/",
+   "title": "Nool",
+   "description": "Nool provides open-access academic resources to anyone who wishes to strengthen their academic skills.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/",
+   "title": "Mathematics",
+   "description": "Need a quick math refresher? Check out the content in this section to review prerequisite material required for success in university mathematics.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/basic/",
+   "title": "Basic Math Skills And Number Sense",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/basic/circles.php",
+   "title": "Circles",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=p71tbemppLk"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/basic/fractions/",
+   "title": "Fractions",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/basic/fractions/adding-and-subtracting-fractions.php",
+   "title": "Adding and Subtracting Fractions",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=h9KiONw-WfA"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/basic/order-of-operations.php",
+   "title": "Order of Operations",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=xjHhzTPlOXw"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/basic/scientific-notation.php",
+   "title": "Scientific Notation",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=mof_OSouLoQ"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/algebra/",
+   "title": "Elementary Algebra",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/algebra/completing-the-square.php",
+   "title": "Completing the Square",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=OFRwFjj_DNY"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/algebra/factoring.php",
+   "title": "Factoring",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=Uh6iYBU8kEc"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/algebra/solving-equations/",
+   "title": "Introduction to Solving Equations",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/algebra/solving-equations/the-quadratic-formula.php",
+   "title": "The Quadratic Formula",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=0WsMXjMd4VE"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/exponential-logarithmic-functions/",
+   "title": "Exponential and Logarithmic Functions",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/exponential-logarithmic-functions/exp-log-properties/logarithms.php",
+   "title": "Logarithms",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=ethUcMAckTA"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/functions/",
+   "title": "Functions",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/functions/inverse-functions.php",
+   "title": "Inverse Functions",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=Szqa361I7YM"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/trigonometry/",
+   "title": "Trigonometry",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/trigonometry/trig-basics/trigonometry-on-the-unit-circle.php",
+   "title": "Trigonometry on the Unit Circle",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=JezdIzdOTcY"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/calculus/",
+   "title": "Introduction to Calculus",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=uT7hyhuGnls"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/calculus/derivatives/",
+   "title": "Derivative Rules",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/calculus/derivatives/chain-rule-examples.php",
+   "title": "Chain Rule: Examples",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=1brVyis1L3g"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/calculus/derivatives/product-rule-examples.php",
+   "title": "Product Rule: Examples",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=ebxDMLfNdp8"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/calculus/antiderivatives/fundamental-theorem-of-calculus.php",
+   "title": "Fundamental Theorem of Calculus",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=mSBKgnvuWQM"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/vectors-matrices/",
+   "title": "Vectors and Matrices",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/vectors-matrices/matrices/matrix-multiplication.php",
+   "title": "Matrix Multiplication",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=qiLjdujcI2w"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/probability-statistics/standard-deviation.php",
+   "title": "Standard Deviation",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=uor0kCnIzwo"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/probability-statistics/normal-distribution.php",
+   "title": "Normal Distribution",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=2V_Rq2NyhSw"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/tipsheets.php",
+   "title": "Tip Sheets",
+   "description": "Find your math tip sheets here.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/sciences/",
+   "title": "Sciences",
+   "description": "Find academic support for science topics. Choose from Chemistry or Physics, below.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/sciences/chemistry/",
+   "title": "Chemistry",
+   "description": "Need a quick chemistry refresher? Check out the content in this section to review prerequisite material required for success in university.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/sciences/chemistry/stoichiometry.php",
+   "title": "Stoichiometry",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=g9bYDgy9Zk4"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/sciences/chemistry/lewis-structures.php",
+   "title": "Lewis Structures",
+   "description": "",
+   "text": "",
+   "videos": [
+    "https://www.youtube.com/watch?v=zIl3qH21law"
+   ]
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/sciences/physics/",
+   "title": "Physics",
+   "description": "Access tip sheets for Physics topics. Support is also available on the Student Life Portal.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/coding-programming/",
+   "title": "Coding and Programming",
+   "description": "Coding and Programming support from Student Learning Support: tip sheets by topic, self-paced primers and Study Hall drop-in hours.",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/writing/",
+   "title": "Writing",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/writing/english-language-resources/grammar/parallel-structure.php",
+   "title": "Parallel Structure",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/study-skills/",
+   "title": "Study Skills",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/study-skills/exam-prep/",
+   "title": "Exam Preparation",
+   "description": "",
+   "text": "",
+   "videos": []
+  },
+  {
+   "url": "https://nool.ontariotechu.ca/mathematics/faq/how-do-i-approach-word-problems.php",
+   "title": "How do I approach word problems?",
+   "description": "",
+   "text": "",
+   "videos": []
+  }
+ ],
+ "docs": []
+}

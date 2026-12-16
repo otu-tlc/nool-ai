@@ -1,0 +1,2 @@
+// Minimal fallback bundled into the deployed Worker; the real index lives in KV.
+export default { source: "fallback", builtAt: "2026-12-15T00:00:00.000Z", count: 1, entries: [ { id: 1, type: "page", title: "Nool", url: "https://nool.ontariotechu.ca/", subject: "general", section: "Nool", description: "Ontario Tech's free study-resource site: mathematics, sciences, engineering, coding and programming, writing and study skills.", videos: [] } ] };

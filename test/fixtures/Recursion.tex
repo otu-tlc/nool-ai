@@ -1,0 +1,19 @@
+\documentclass[11pt]{article}
+\newcommand\tipsheettitle{Recursion}
+\input{0sys/includes/preamble}
+\begin{document}
+\section*{Core idea}
+A recursive function calls itself on a \textbf{smaller} input until it reaches a \textcolor{orangetext}{base case}.
+\begin{tikzpicture}\node at (0,0) {call stack};\draw (0,0)--(1,1);\end{tikzpicture}
+\section*{Seeing it in code}
+{\small\ttfamily
+\begin{lstlisting}[language=Python]
+def fact(n):
+    if n == 0:   # base case
+        return 1
+    return n * fact(n - 1)
+\end{lstlisting}}
+\renewcommand{\arraystretch}{1.3}
+\section*{The classic trap}
+Forgetting the base case gives \texttt{RecursionError}. Use \lstinline|sys.setrecursionlimit| only as a last resort.
+\end{document}

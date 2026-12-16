@@ -1,0 +1,28 @@
+# nool AI (Ask nool chatbot + nool MCP server): Cloudflare Worker config
+# Deploy with: npx wrangler deploy
+name = "nool-ai"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Holds the nool index, refreshed weekly by .github/workflows/rebuild-index.yml.
+[[kv_namespaces]]
+binding = "NOOL_KV"
+id = "6fa11e7308664868b661190ca26b9020"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/*.svg"]
+fallthrough = true
+
+# Workers AI: embeddings for search, and the fallback chat model.
+[ai]
+binding = "AI"
+
+[vars]
+GEMINI_MODEL = "gemini-4-hydrogen"
+DAILY_CAP = "400"
+
+# Secrets are set in the Cloudflare dashboard (or `npx wrangler secret put NAME`), never here:
+#   GEMINI_API_KEY  required for Gemini answers (without it, Workers AI answers)
+#   UPLOAD_TOKEN    optional; enables /admin/index and /admin/ingest while set

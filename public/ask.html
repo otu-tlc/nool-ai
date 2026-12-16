@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask nool | Student Learning Support | Ontario Tech University</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  /* Ontario Tech design system tokens (Light theme) */
+  :root {
+    --future-blue:#003C71; --simcoe-blue:#0077CA; --tech-tangerine:#E75D2A; --spirit-navy:#00283C; --dark-grey:#5B6770;
+    --surface:#FFFFFF; --surface-tint:#F3F1F0; --ink:#414042; --ink-muted:#5B6770; --heading:#003C71; --heading-accent:#0077CA;
+    --link:#0077CA; --action:#003C71; --on-action:#FFFFFF; --action-hover:#00283C; --line:#DAD6D2; --line-strong:#5B6770; --focus:#0077CA;
+    --focus-ring:0 0 0 2px #FFFFFF, 0 0 0 4px #0077CA;
+    --font:"Ubuntu", Arial, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:300 16px/24px var(--font); color:var(--ink); background:var(--surface); display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
+  a { color:var(--link); text-decoration:underline; }
+  :focus-visible { outline:none; box-shadow:var(--focus-ring); }
+  .skip { position:absolute; left:-999px; top:0; } .skip:focus { left:8px; top:8px; z-index:10; background:#fff; color:var(--heading); padding:8px 12px; font-weight:500; }
+
+  /* Masthead, as on nool */
+  .masthead { background:var(--future-blue); color:#fff; display:flex; align-items:center; gap:24px; padding:0 24px; min-height:72px; }
+  .brand { display:flex; align-items:center; gap:20px; color:#fff; text-decoration:none; padding:16px 0; }
+  .brand img { width:160px; height:auto; display:block; }
+  .brand span { font-weight:700; font-size:17px; }
+  .masthead nav { margin-left:auto; }
+  .masthead nav a { color:#fff; font-weight:400; text-decoration:none; padding:8px 4px; }
+  .masthead nav a:hover { text-decoration:underline; }
+
+  .crumbs { background:var(--surface-tint); font-size:13px; line-height:18px; font-weight:400; padding:8px 24px; color:var(--ink); }
+  .crumbs a { color:var(--heading); }
+  .crumbs span[aria-hidden] { margin:0 6px; color:var(--ink-muted); }
+
+  /* Page: Simcoe Blue sidebar + chat, like nool's section pages */
+  .page { flex:1; display:grid; grid-template-columns:280px 1fr; min-height:0; }
+  .side { background:var(--simcoe-blue); color:#fff; padding:24px; }
+  .side h2 { font-size:12px; line-height:16px; letter-spacing:.04em; text-transform:uppercase; font-weight:700; margin:0 0 12px; }
+  .side ul { list-style:none; margin:0 0 24px; padding:0; }
+  .side li + li { margin-top:4px; }
+  .side button { width:100%; text-align:left; background:transparent; border:0; color:#fff; font:400 15px/21px var(--font); padding:8px 12px; margin-left:-12px; cursor:pointer; }
+  .side button:hover { background:var(--future-blue); }
+  .side p { font-size:14px; line-height:20px; font-weight:400; margin:0 0 12px; }
+  .side a { color:#fff; }
+
+  .chat { display:flex; flex-direction:column; min-height:0; }
+  .intro { padding:32px 32px 8px; max-width:56rem; }
+  .intro h1 { font-size:36px; line-height:42px; font-weight:700; color:var(--heading); margin:0; }
+  .rule { width:48px; height:6px; background:var(--tech-tangerine); margin:16px 0; }
+  .intro p { margin:0 0 8px; }
+  .intro .caption { font-size:13px; line-height:18px; font-weight:400; color:var(--ink-muted); }
+
+  #scroller { flex:1; overflow-y:auto; padding:16px 32px 24px; }
+  #log { max-width:56rem; display:flex; flex-direction:column; gap:16px; }
+  .msg { padding:16px 20px; overflow-wrap:anywhere; }
+  .user { align-self:flex-end; max-width:85%; background:var(--future-blue); color:#fff; font-weight:400; white-space:pre-wrap; }
+  .bot { align-self:stretch; background:var(--surface-tint); border-left:6px solid var(--simcoe-blue); }
+  .bot p { margin:0 0 12px; } .bot p:last-child { margin-bottom:0; }
+  .bot ul, .bot ol { margin:0 0 12px; padding-left:24px; }
+  .bot strong { font-weight:500; color:var(--heading); }
+  .bot pre { background:var(--spirit-navy); color:#fff; padding:12px 16px; overflow-x:auto; font-size:14px; line-height:20px; margin:0 0 12px; }
+  .bot code { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.92em; }
+  .bot :not(pre) > code { background:#fff; border:1px solid var(--line); padding:0 4px; }
+  .cite { font-size:12px; vertical-align:super; font-weight:700; color:var(--heading); text-decoration:none; }
+  .sources { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; line-height:20px; font-weight:400; }
+  .sources h2 { font-size:12px; line-height:16px; letter-spacing:.04em; text-transform:uppercase; font-weight:700; color:var(--heading); margin:0 0 8px; }
+  .sources ol { margin:0; padding-left:20px; }
+  .sources .kind { color:var(--ink-muted); }
+  .math-block { overflow-x:auto; overflow-y:hidden; margin:4px 0 12px; padding:4px 0; }
+  .math-block .katex-display { margin:0; }
+  .bot .katex { font-size:1.08em; }
+  .math-src { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.92em; }
+  .typing { color:var(--ink-muted); font-style:italic; }
+
+  form { border-top:1px solid var(--line); padding:16px 32px; background:var(--surface); }
+  .row { max-width:56rem; display:flex; gap:12px; align-items:flex-end; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  textarea { flex:1; resize:none; font:400 16px/24px var(--font); color:var(--ink); padding:12px; border:1px solid var(--line-strong); border-radius:2px; min-height:50px; max-height:160px; background:#fff; }
+  #send { background:var(--action); color:var(--on-action); border:0; padding:13px 24px; font:500 16px/24px var(--font); cursor:pointer; }
+  #send:hover { background:var(--action-hover); }
+  #send:disabled { opacity:.6; cursor:default; }
+  .note { max-width:56rem; margin:8px 0 0; font-size:13px; line-height:18px; font-weight:400; color:var(--ink-muted); }
+
+  dialog#welcome { border:0; padding:32px; max-width:34rem; width:calc(100% - 32px); color:var(--ink); font:300 16px/24px var(--font); }
+  dialog#welcome::backdrop { background:rgba(0,40,60,.72); }
+  dialog#welcome h2 { font-size:28px; line-height:34px; font-weight:700; color:var(--heading); margin:0; }
+  dialog#welcome ul { padding-left:20px; margin:0 0 16px; } dialog#welcome li + li { margin-top:8px; }
+  dialog#welcome strong { font-weight:500; color:var(--heading); }
+  .w-help { font-size:14px; line-height:20px; font-weight:400; color:var(--ink-muted); }
+  #agree { background:var(--action); color:var(--on-action); border:0; padding:13px 24px; font:500 16px/24px var(--font); cursor:pointer; width:100%; }
+  #agree:hover { background:var(--action-hover); }
+  .linkish { background:none; border:0; padding:0; font:inherit; color:var(--link); text-decoration:underline; cursor:pointer; }
+  footer { background:var(--spirit-navy); color:#fff; padding:16px 24px; font-size:13px; line-height:18px; font-weight:400; }
+  footer a { color:#fff; }
+
+  @media (max-width: 800px) {
+    body { min-height:auto; }
+    .masthead { padding:0 16px; min-height:64px; } .brand img { width:150px; } .brand span, .masthead nav { display:none; }
+    .crumbs { padding:8px 16px; }
+    .page { display:block; }
+    .side { padding:12px 16px; } .side .more { display:none; }
+    .side h2 { margin-bottom:8px; }
+    .side ul { display:flex; gap:8px; overflow-x:auto; margin:0; padding-bottom:4px; }
+    .side li + li { margin-top:0; }
+    .side button { white-space:nowrap; width:auto; margin:0; border:1px solid #fff; padding:6px 12px; font-size:14px; }
+    body.started .side { display:none; }
+    .intro { padding:20px 16px 4px; } .intro h1 { font-size:30px; line-height:36px; }
+    body.started .intro p { display:none; } body.started .rule { margin-bottom:0; }
+    #scroller { overflow:visible; padding:12px 16px 16px; }
+    .user { max-width:92%; }
+    form { position:sticky; bottom:0; padding:12px 16px; }
+    footer { padding:12px 16px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#q">Skip to the question box</a>
+<header class="masthead">
+  <a class="brand" href="https://nool.ontariotechu.ca/"><img src="/logo.svg" alt="Ontario Tech University"><span>nool</span></a>
+  <nav aria-label="Site"><a href="https://nool.ontariotechu.ca/">Back to nool</a></nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://nool.ontariotechu.ca/">Home</a><span aria-hidden="true">/</span><strong>Ask nool</strong></nav>
+
+<div class="page">
+  <aside class="side" aria-label="Suggestions">
+    <h2>Try Asking</h2>
+    <ul id="chips">
+      <li><button type="button">How does integration by parts work?</button></li>
+      <li><button type="button">What's the difference between BFS and DFS?</button></li>
+      <li><button type="button">How do I choose a sorting algorithm?</button></li>
+      <li><button type="button">How do I cite a website in APA style?</button></li>
+      <li><button type="button">How do I book a one-on-one appointment?</button></li>
+    </ul>
+    <div class="more">
+      <h2>Need a Person?</h2>
+      <p>Drop in to Study Hall or book a one-on-one with a Subject Specialist.</p>
+      <p><a href="https://tlc.ontariotechu.ca/student-learning-support/">Student Learning Support</a></p>
+    </div>
+  </aside>
+
+  <main class="chat" id="main">
+    <div class="intro">
+      <h1>Ask nool</h1>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+    <div id="scroller">
+      <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
+    </div>
+    <form id="f">
+      <div class="row">
+        <label class="sr" for="q">Your question</label>
+        <textarea id="q" rows="1" maxlength="2000" placeholder="Ask a question" autocomplete="off"></textarea>
+        <button id="send" type="submit">Send</button>
+      </div>
+      <p class="note">AI answers can be wrong. <button type="button" class="linkish" id="about">About Ask nool</button></p>
+    </form>
+  </main>
+</div>
+
+<dialog id="welcome" aria-labelledby="w-title">
+  <h2 id="w-title">Before you start</h2>
+  <div class="rule" aria-hidden="true"></div>
+  <p>Ask nool answers questions about course topics and about Student Learning Support, using our own tip sheets and pointing you to the right resource.</p>
+  <ul>
+    <li><strong>It's an AI assistant, so it can make mistakes.</strong> Check important details with a Subject Specialist.</li>
+    <li><strong>It won't do graded work for you.</strong> It will explain the idea and work a similar example instead.</li>
+    <li><strong>Don't share personal information</strong>, such as your student number. Your questions aren't stored by Student Learning Support.</li>
+  </ul>
+  <p class="w-help">Need a person? Drop in to Study Hall or book a one-on-one in <a href="https://ontariotech.quadc.io" target="_blank" rel="noopener">QuadC</a>.</p>
+  <button type="button" id="agree">I understand</button>
+</dialog>
+
+<footer>Student Learning Support · Teaching and Learning Centre · Ontario Tech University · <a href="mailto:studentlearning@ontariotechu.ca">studentlearning@ontariotechu.ca</a></footer>
+
+<script>
+(function () {
+  // Same origin by default; set data-api on <body> (or ?api=) when this page is hosted elsewhere, e.g. GitHub Pages.
+  var API = document.body.dataset.api || new URLSearchParams(location.search).get("api") || "";
+  var log = document.getElementById("log"), form = document.getElementById("f"), q = document.getElementById("q"), send = document.getElementById("send"), scroller = document.getElementById("scroller");
+  var history = [];
+
+  function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : "#"; }
+
+  // Minimal, safe Markdown: everything is escaped first; math is left for KaTeX.
+  // Math is pulled out before any Markdown runs, so multi-line display equations stay whole
+  // and characters such as * or [3] inside LaTeX are never touched. KaTeX renders it directly.
+  function mathHtml(tex, display) {
+    if (window.katex) {
+      try { var h = katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: "ignore", trust: false }); return display ? '<div class="math-block">' + h + "</div>" : h; } catch (e) {}
+    }
+    var src = '<span class="math-src" data-tex="' + esc(tex) + '"' + (display ? ' data-display="1"' : "") + ">" + esc(tex) + "</span>";
+    return display ? '<div class="math-block">' + src + "</div>" : src;
+  }
+
+  function md(text, nSources) {
+    var blocks = [];
+    function stash(html, own) { blocks.push(html); var k = "\u0000" + (blocks.length - 1) + "\u0000"; return own ? "\n" + k + "\n" : k; }
+    text = text.replace(/\x60\x60\x60[\w-]*\n?([\s\S]*?)\x60\x60\x60/g, function (_, code) { return stash("<pre><code>" + esc(code.replace(/\n$/, "")) + "</code></pre>", true); });
+    text = text.replace(/\x60([^\x60\n]+)\x60/g, function (_, c) { return stash("<code>" + esc(c) + "</code>"); });
+    text = text
+      .replace(/\$\$([\s\S]+?)\$\$/g, function (_, t) { return stash(mathHtml(t.trim(), true), true); })
+      .replace(/\\\[([\s\S]+?)\\\]/g, function (_, t) { return stash(mathHtml(t.trim(), true), true); })
+      .replace(/\\begin\{(align\*?|aligned|equation\*?|gather\*?|cases)\}[\s\S]*?\\end\{\1\}/g, function (m) { return stash(mathHtml(m, true), true); })
+      .replace(/\\\(([\s\S]+?)\\\)/g, function (_, t) { return stash(mathHtml(t.trim(), false)); })
+      .replace(/\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, function (_, t) { return stash(mathHtml(t, false)); });
+    var html = esc(text)
+      .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*\\])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
+      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, t, u) { return '<a href="' + safeUrl(u) + '" target="_blank" rel="noopener">' + t + "</a>"; })
+      .replace(/\[(\d{1,2})\]/g, function (m, n) { return n <= nSources ? '<a class="cite" href="#" data-n="' + n + '" aria-label="Source ' + n + '">[' + n + "]</a>" : m; });
+    var lines = html.split("\n"), out = [], list = null;
+    lines.forEach(function (line) {
+      var ul = line.match(/^\s*[-*]\s+(.*)/), ol = line.match(/^\s*\d+[.)]\s+(.*)/);
+      if (ul || ol) {
+        var tag = ul ? "ul" : "ol";
+        if (list !== tag) { if (list) out.push("</" + list + ">"); out.push("<" + tag + ">"); list = tag; }
+        out.push("<li>" + (ul || ol)[1] + "</li>");
+      } else if (/^\s*\u0000\d+\u0000\s*$/.test(line) && list && /<(pre|div)/.test(blocks[+line.trim().slice(1, -1)])) {
+        out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, line.trim() + "</li>");
+      } else {
+        if (list) { out.push("</" + list + ">"); list = null; }
+        if (line.trim()) out.push(/^\u0000\d+\u0000$/.test(line.trim()) && /^<(pre|div)/.test(blocks[+line.trim().slice(1, -1)]) ? line.trim() : "<p>" + line + "</p>");
+      }
+    });
+    if (list) out.push("</" + list + ">");
+    return out.join("").replace(/\u0000(\d+)\u0000/g, function (_, i) { return blocks[i]; });
+  }
+
+  // If an answer arrives before KaTeX has loaded, upgrade the plain LaTeX once it is ready.
+  function upgradeMath(root) {
+    if (!window.katex) return;
+    (root || document).querySelectorAll(".math-src").forEach(function (el) {
+      try { var d = !!el.dataset.display; el.outerHTML = katex.renderToString(el.dataset.tex, { displayMode: d, throwOnError: false, strict: "ignore" }); } catch (e) {}
+    });
+  }
+  window.addEventListener("load", function () { upgradeMath(); });
+
+  function add(role, content) {
+    var d = document.createElement("div");
+    d.className = "msg " + (role === "user" ? "user" : "bot");
+    if (role === "user") d.textContent = content; else d.innerHTML = content;
+    log.appendChild(d);
+    scroller.scrollTop = scroller.scrollHeight;
+    if (window.matchMedia("(max-width: 800px)").matches) d.scrollIntoView({ block: "end" });
+    return d;
+  }
+
+  function ask(text) {
+    text = text.trim();
+    if (!text || send.disabled) return;
+    document.body.classList.add("started");
+    add("user", text);
+    history.push({ role: "user", content: text });
+    q.value = ""; q.style.height = "";
+    send.disabled = true;
+    var wait = add("bot", '<p class="typing">Looking through nool</p>');
+    fetch(API + "/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history.slice(-8) }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again."); return data; }); })
+      .then(function (data) {
+        var srcs = data.sources || [];
+        var prefix = "src-" + log.children.length + "-";
+        var html = md(data.answer || "", srcs.length);
+        if (srcs.length) {
+          html += '<div class="sources"><h2>Sources</h2><ol>' + srcs.map(function (s, i) {
+            return '<li id="' + prefix + (i + 1) + '"><a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + (s.heading ? ": " + esc(s.heading) : "") + '</a> <span class="kind">(' + esc(s.type || "nool") + ")</span></li>";
+          }).join("") + "</ol></div>";
+        }
+        wait.innerHTML = html;
+        wait.querySelectorAll(".cite").forEach(function (a) {
+          a.addEventListener("click", function (e) { e.preventDefault(); var t = document.getElementById(prefix + a.dataset.n); if (t) t.querySelector("a").focus(); });
+        });
+        upgradeMath(wait);
+        history.push({ role: "assistant", content: data.answer || "" });
+      })
+      .catch(function (e) { wait.innerHTML = "<p>" + esc(e.message) + "</p>"; })
+      .finally(function () { send.disabled = false; q.focus(); scroller.scrollTop = scroller.scrollHeight; });
+  }
+
+  // Disclaimer: shown once per browser session until the student clicks "I understand".
+  var dlg = document.getElementById("welcome");
+  function seen() { try { return sessionStorage.getItem("asknool-ok") === "1"; } catch (e) { return false; } }
+  function openWelcome() { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); document.getElementById("agree").focus(); }
+  document.getElementById("agree").addEventListener("click", function () { try { sessionStorage.setItem("asknool-ok", "1"); } catch (e) {} if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); q.focus(); });
+  dlg.addEventListener("cancel", function (e) { if (!seen()) e.preventDefault(); });
+  document.getElementById("about").addEventListener("click", openWelcome);
+  if (!seen()) openWelcome();
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); ask(q.value); });
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q.value); } });
+  q.addEventListener("input", function () { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 160) + "px"; });
+  document.querySelectorAll("#chips button").forEach(function (b) { b.addEventListener("click", function () { ask(b.textContent); }); });
+})();
+</script>
+</body>
+</html>

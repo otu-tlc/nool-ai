@@ -1,0 +1,31 @@
+# Re-crawls nool every Monday and stores the new index in Cloudflare KV.
+# The Worker picks it up within 5 minutes; no redeploy needed.
+#
+# Setup (once): in Cloudflare, create an API token with
+#   Account > Workers KV Storage > Edit
+# and save it as the repo secret CLOUDFLARE_API_TOKEN. Save the account ID
+# (Workers & Pages > Overview, right sidebar) as CLOUDFLARE_ACCOUNT_ID.
+name: Weekly nool re-index
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+jobs:
+  reindex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Crawl nool
+        run: node scripts/build-index.mjs
+      - name: Store the index in Workers KV
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          BUILT_AT=$(node -p 'require("./data/index.json").builtAt')
+          npx wrangler kv key put index --path data/index.json --binding NOOL_KV --remote
+          npx wrangler kv key put index-built-at "$BUILT_AT" --binding NOOL_KV --remote

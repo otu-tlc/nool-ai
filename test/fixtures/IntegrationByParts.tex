@@ -1,0 +1,20 @@
+\documentclass[11pt]{article}
+\newcommand\tipsheettitle{Integration by parts}
+\input{0sys/includes/preamble}
+\begin{document}
+\input{0sys/includes/hfsetup}
+\section*{The formula}
+Integration by parts is derived from the \textbf{product rule} for differentiation. Rearranging and integrating $\dfrac{d}{dx}[uv]=u\dfrac{dv}{dx}+v\dfrac{du}{dx}$ gives:
+\[
+\boxed{\int u\,dv = uv - \int v\,du}
+\]
+\section*{Choosing $u$ and $dv$: the LIATE guide}
+Choose $u$ as the function appearing \textbf{earlier} in this list; the rest becomes $dv$:
+\begin{center}
+\begin{tabular}{cl}
+\textbf{L} & Logarithmic: $\ln x$, $\log_a x$ \\[0.3em]
+\textbf{E} & Exponential: $e^x$, $a^x$
+\end{tabular}
+\end{center}
+\textcolor{red}{Note:} LIATE is a \emph{guide}, not a rule.
+\end{document}

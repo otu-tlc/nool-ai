@@ -1,0 +1,30 @@
+{
+  "name": "nool-ai",
+  "version": "0.1.0",
+  "description": "Read-only MCP server (Cloudflare Worker) that points AI assistants to Ontario Tech nool study resources",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build-index": "node scripts/build-index.mjs",
+    "sample": "node scripts/build-index.mjs --sample",
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node test/smoke.mjs",
+    "bundle": "node scripts/bundle.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "linkedom": "^0.18.15"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.173.1"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

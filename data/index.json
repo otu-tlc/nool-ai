@@ -1,0 +1,445 @@
+{
+  "source": "sample",
+  "builtAt": "2026-12-15T22:26:45.057Z",
+  "count": 40,
+  "entries": [
+    {
+      "id": 1,
+      "type": "page",
+      "title": "Nool",
+      "url": "https://nool.ontariotechu.ca/",
+      "subject": "general",
+      "section": "Nool",
+      "description": "Nool provides open-access academic resources to anyone who wishes to strengthen their academic skills.",
+      "videos": []
+    },
+    {
+      "id": 2,
+      "type": "page",
+      "title": "Mathematics",
+      "url": "https://nool.ontariotechu.ca/mathematics/",
+      "subject": "mathematics",
+      "section": "Mathematics",
+      "description": "Need a quick math refresher? Check out the content in this section to review prerequisite material required for success in university mathematics.",
+      "videos": []
+    },
+    {
+      "id": 3,
+      "type": "page",
+      "title": "Basic Math Skills And Number Sense",
+      "url": "https://nool.ontariotechu.ca/mathematics/basic/",
+      "subject": "mathematics",
+      "section": "Mathematics > Basic Math Skills And Number Sense",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 4,
+      "type": "video lesson",
+      "title": "Circles",
+      "url": "https://nool.ontariotechu.ca/mathematics/basic/circles.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Basic Math Skills And Number Sense",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=p71tbemppLk"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "page",
+      "title": "Fractions",
+      "url": "https://nool.ontariotechu.ca/mathematics/basic/fractions/",
+      "subject": "mathematics",
+      "section": "Mathematics > Basic Math Skills And Number Sense > Fractions",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 6,
+      "type": "video lesson",
+      "title": "Adding and Subtracting Fractions",
+      "url": "https://nool.ontariotechu.ca/mathematics/basic/fractions/adding-and-subtracting-fractions.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Basic Math Skills And Number Sense > Fractions",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=h9KiONw-WfA"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "video lesson",
+      "title": "Order of Operations",
+      "url": "https://nool.ontariotechu.ca/mathematics/basic/order-of-operations.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Basic Math Skills And Number Sense",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=xjHhzTPlOXw"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "video lesson",
+      "title": "Scientific Notation",
+      "url": "https://nool.ontariotechu.ca/mathematics/basic/scientific-notation.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Basic Math Skills And Number Sense",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=mof_OSouLoQ"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "page",
+      "title": "Elementary Algebra",
+      "url": "https://nool.ontariotechu.ca/mathematics/algebra/",
+      "subject": "mathematics",
+      "section": "Mathematics > Elementary Algebra",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 10,
+      "type": "video lesson",
+      "title": "Completing the Square",
+      "url": "https://nool.ontariotechu.ca/mathematics/algebra/completing-the-square.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Elementary Algebra",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=OFRwFjj_DNY"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "video lesson",
+      "title": "Factoring",
+      "url": "https://nool.ontariotechu.ca/mathematics/algebra/factoring.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Elementary Algebra",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=Uh6iYBU8kEc"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "page",
+      "title": "Introduction to Solving Equations",
+      "url": "https://nool.ontariotechu.ca/mathematics/algebra/solving-equations/",
+      "subject": "mathematics",
+      "section": "Mathematics > Elementary Algebra > Introduction to Solving Equations",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 13,
+      "type": "video lesson",
+      "title": "The Quadratic Formula",
+      "url": "https://nool.ontariotechu.ca/mathematics/algebra/solving-equations/the-quadratic-formula.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Elementary Algebra > Introduction to Solving Equations",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=0WsMXjMd4VE"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "page",
+      "title": "Exponential and Logarithmic Functions",
+      "url": "https://nool.ontariotechu.ca/mathematics/exponential-logarithmic-functions/",
+      "subject": "mathematics",
+      "section": "Mathematics > Exponential and Logarithmic Functions",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 15,
+      "type": "video lesson",
+      "title": "Logarithms",
+      "url": "https://nool.ontariotechu.ca/mathematics/exponential-logarithmic-functions/exp-log-properties/logarithms.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Exponential and Logarithmic Functions > Exp Log Properties",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=ethUcMAckTA"
+      ]
+    },
+    {
+      "id": 16,
+      "type": "page",
+      "title": "Functions",
+      "url": "https://nool.ontariotechu.ca/mathematics/functions/",
+      "subject": "mathematics",
+      "section": "Mathematics > Functions",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 17,
+      "type": "video lesson",
+      "title": "Inverse Functions",
+      "url": "https://nool.ontariotechu.ca/mathematics/functions/inverse-functions.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Functions",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=Szqa361I7YM"
+      ]
+    },
+    {
+      "id": 18,
+      "type": "page",
+      "title": "Trigonometry",
+      "url": "https://nool.ontariotechu.ca/mathematics/trigonometry/",
+      "subject": "mathematics",
+      "section": "Mathematics > Trigonometry",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 19,
+      "type": "video lesson",
+      "title": "Trigonometry on the Unit Circle",
+      "url": "https://nool.ontariotechu.ca/mathematics/trigonometry/trig-basics/trigonometry-on-the-unit-circle.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Trigonometry > Trig Basics",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=JezdIzdOTcY"
+      ]
+    },
+    {
+      "id": 20,
+      "type": "video lesson",
+      "title": "Introduction to Calculus",
+      "url": "https://nool.ontariotechu.ca/mathematics/calculus/",
+      "subject": "mathematics",
+      "section": "Mathematics > Introduction to Calculus",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=uT7hyhuGnls"
+      ]
+    },
+    {
+      "id": 21,
+      "type": "page",
+      "title": "Derivative Rules",
+      "url": "https://nool.ontariotechu.ca/mathematics/calculus/derivatives/",
+      "subject": "mathematics",
+      "section": "Mathematics > Introduction to Calculus > Derivative Rules",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 22,
+      "type": "video lesson",
+      "title": "Chain Rule: Examples",
+      "url": "https://nool.ontariotechu.ca/mathematics/calculus/derivatives/chain-rule-examples.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Introduction to Calculus > Derivative Rules",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=1brVyis1L3g"
+      ]
+    },
+    {
+      "id": 23,
+      "type": "video lesson",
+      "title": "Product Rule: Examples",
+      "url": "https://nool.ontariotechu.ca/mathematics/calculus/derivatives/product-rule-examples.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Introduction to Calculus > Derivative Rules",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=ebxDMLfNdp8"
+      ]
+    },
+    {
+      "id": 24,
+      "type": "video lesson",
+      "title": "Fundamental Theorem of Calculus",
+      "url": "https://nool.ontariotechu.ca/mathematics/calculus/antiderivatives/fundamental-theorem-of-calculus.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Introduction to Calculus > Antiderivatives",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=mSBKgnvuWQM"
+      ]
+    },
+    {
+      "id": 25,
+      "type": "page",
+      "title": "Vectors and Matrices",
+      "url": "https://nool.ontariotechu.ca/mathematics/vectors-matrices/",
+      "subject": "mathematics",
+      "section": "Mathematics > Vectors and Matrices",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 26,
+      "type": "video lesson",
+      "title": "Matrix Multiplication",
+      "url": "https://nool.ontariotechu.ca/mathematics/vectors-matrices/matrices/matrix-multiplication.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Vectors and Matrices > Matrices",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=qiLjdujcI2w"
+      ]
+    },
+    {
+      "id": 27,
+      "type": "video lesson",
+      "title": "Standard Deviation",
+      "url": "https://nool.ontariotechu.ca/mathematics/probability-statistics/standard-deviation.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Probability Statistics",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=uor0kCnIzwo"
+      ]
+    },
+    {
+      "id": 28,
+      "type": "video lesson",
+      "title": "Normal Distribution",
+      "url": "https://nool.ontariotechu.ca/mathematics/probability-statistics/normal-distribution.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Probability Statistics",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=2V_Rq2NyhSw"
+      ]
+    },
+    {
+      "id": 29,
+      "type": "page",
+      "title": "Tip Sheets",
+      "url": "https://nool.ontariotechu.ca/mathematics/tipsheets.php",
+      "subject": "mathematics",
+      "section": "Mathematics",
+      "description": "Find your math tip sheets here.",
+      "videos": []
+    },
+    {
+      "id": 30,
+      "type": "page",
+      "title": "Sciences",
+      "url": "https://nool.ontariotechu.ca/sciences/",
+      "subject": "sciences",
+      "section": "Sciences",
+      "description": "Find academic support for science topics. Choose from Chemistry or Physics, below.",
+      "videos": []
+    },
+    {
+      "id": 31,
+      "type": "page",
+      "title": "Chemistry",
+      "url": "https://nool.ontariotechu.ca/sciences/chemistry/",
+      "subject": "sciences",
+      "section": "Sciences > Chemistry",
+      "description": "Need a quick chemistry refresher? Check out the content in this section to review prerequisite material required for success in university.",
+      "videos": []
+    },
+    {
+      "id": 32,
+      "type": "video lesson",
+      "title": "Stoichiometry",
+      "url": "https://nool.ontariotechu.ca/sciences/chemistry/stoichiometry.php",
+      "subject": "sciences",
+      "section": "Sciences > Chemistry",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=g9bYDgy9Zk4"
+      ]
+    },
+    {
+      "id": 33,
+      "type": "video lesson",
+      "title": "Lewis Structures",
+      "url": "https://nool.ontariotechu.ca/sciences/chemistry/lewis-structures.php",
+      "subject": "sciences",
+      "section": "Sciences > Chemistry",
+      "description": "",
+      "videos": [
+        "https://www.youtube.com/watch?v=zIl3qH21law"
+      ]
+    },
+    {
+      "id": 34,
+      "type": "page",
+      "title": "Physics",
+      "url": "https://nool.ontariotechu.ca/sciences/physics/",
+      "subject": "sciences",
+      "section": "Sciences > Physics",
+      "description": "Access tip sheets for Physics topics. Support is also available on the Student Life Portal.",
+      "videos": []
+    },
+    {
+      "id": 35,
+      "type": "page",
+      "title": "Coding and Programming",
+      "url": "https://nool.ontariotechu.ca/coding-programming/",
+      "subject": "coding-programming",
+      "section": "Coding and Programming",
+      "description": "Coding and Programming support from Student Learning Support: tip sheets by topic, self-paced primers and Study Hall drop-in hours.",
+      "videos": []
+    },
+    {
+      "id": 36,
+      "type": "page",
+      "title": "Writing",
+      "url": "https://nool.ontariotechu.ca/writing/",
+      "subject": "writing",
+      "section": "Writing",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 37,
+      "type": "page",
+      "title": "Parallel Structure",
+      "url": "https://nool.ontariotechu.ca/writing/english-language-resources/grammar/parallel-structure.php",
+      "subject": "writing",
+      "section": "Writing > English Language Resources > Grammar",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 38,
+      "type": "page",
+      "title": "Study Skills",
+      "url": "https://nool.ontariotechu.ca/study-skills/",
+      "subject": "study-skills",
+      "section": "Study Skills",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 39,
+      "type": "page",
+      "title": "Exam Preparation",
+      "url": "https://nool.ontariotechu.ca/study-skills/exam-prep/",
+      "subject": "study-skills",
+      "section": "Study Skills > Exam Preparation",
+      "description": "",
+      "videos": []
+    },
+    {
+      "id": 40,
+      "type": "page",
+      "title": "How do I approach word problems?",
+      "url": "https://nool.ontariotechu.ca/mathematics/faq/how-do-i-approach-word-problems.php",
+      "subject": "mathematics",
+      "section": "Mathematics > Faq",
+      "description": "",
+      "videos": []
+    }
+  ]
+}
