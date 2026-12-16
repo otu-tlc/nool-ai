@@ -2,11 +2,11 @@
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY,
   ts INTEGER NOT NULL,      -- epoch ms
-  kind TEXT NOT NULL,       -- view | agree | chat | mcp
+  kind TEXT NOT NULL,       -- view | agree | chat | mcp | feedback
   path TEXT,
   ref TEXT,                 -- referring site's hostname, or "direct"
   mobile INTEGER,
-  outcome TEXT,             -- chat: answered | rate_limited | daily_cap | crisis | error | empty
+  outcome TEXT,             -- chat: answered | rate_limited | daily_cap | crisis | error | empty; feedback: up | down
   model TEXT,
   latency_ms INTEGER,
   n_sources INTEGER,
