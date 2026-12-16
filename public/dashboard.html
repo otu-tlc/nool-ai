@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask nool analytics | Student Learning Support</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap">
+<style>
+  :root {
+    --future-blue:#003C71; --simcoe-blue:#0077CA; --tangerine:#E75D2A; --spirit-navy:#00283C;
+    --tint:#F3F1F0; --ink:#414042; --muted:#5B6770; --line:#DAD6D2; --font:"Ubuntu", Arial, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:300 16px/24px var(--font); color:var(--ink); background:var(--tint); }
+  a { color:var(--simcoe-blue); }
+  :focus-visible { outline:none; box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--simcoe-blue); }
+  .masthead { background:var(--future-blue); color:#fff; display:flex; align-items:center; gap:20px; padding:0 24px; min-height:72px; }
+  .masthead img { width:160px; display:block; }
+  .masthead .name { font-weight:700; font-size:17px; }
+  .masthead nav { margin-left:auto; display:flex; gap:16px; }
+  .masthead nav a { color:#fff; font-weight:400; }
+  main { max-width:76rem; margin:0 auto; padding:32px 24px 48px; }
+  .head { display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; }
+  h1 { font-size:36px; line-height:42px; font-weight:700; color:var(--future-blue); margin:0; }
+  .rule { width:48px; height:6px; background:var(--tangerine); margin:16px 0 0; }
+  .range { margin-left:auto; display:flex; border:1px solid var(--future-blue); }
+  .range button { background:#fff; color:var(--future-blue); border:0; padding:8px 16px; font:500 14px/20px var(--font); cursor:pointer; }
+  .range button[aria-pressed="true"] { background:var(--future-blue); color:#fff; }
+  .note { font-size:13px; line-height:18px; font-weight:400; color:var(--muted); margin:12px 0 24px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px; margin-bottom:16px; }
+  .kpi { background:#fff; padding:16px 20px; border-top:6px solid var(--future-blue); }
+  .kpi .label { font-size:13px; line-height:18px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .kpi .value { font-size:36px; line-height:44px; font-weight:700; color:var(--future-blue); font-variant-numeric:tabular-nums; }
+  .kpi .sub { font-size:13px; line-height:18px; font-weight:400; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+  .card { background:#fff; padding:20px 24px; min-width:0; overflow:hidden; }
+  html, body { overflow-x:hidden; }
+  .card.wide { grid-column:1 / -1; }
+  .card h2 { font-size:18px; line-height:24px; font-weight:700; color:var(--future-blue); margin:0 0 4px; }
+  .card .desc { font-size:13px; line-height:18px; font-weight:400; color:var(--muted); margin:0 0 12px; }
+  .legend { display:flex; gap:16px; font-size:13px; font-weight:400; margin-bottom:8px; }
+  .legend i { display:inline-block; width:12px; height:12px; margin-right:6px; vertical-align:-1px; }
+  svg text { font-family:var(--font); font-size:12px; fill:var(--muted); }
+  .bars { list-style:none; margin:0; padding:0; }
+  .bars li { display:grid; grid-template-columns:minmax(0, 1fr) 48px; gap:4px 12px; margin-bottom:10px; font-size:14px; line-height:20px; font-weight:400; }
+  .bars .track { grid-column:1 / -1; height:8px; background:var(--tint); }
+  .bars .fill { height:100%; background:var(--simcoe-blue); }
+  .bars .n { text-align:right; font-variant-numeric:tabular-nums; font-weight:500; color:var(--future-blue); }
+  .bars .t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .empty { font-size:14px; color:var(--muted); font-weight:400; }
+  .tip { position:fixed; pointer-events:none; background:var(--spirit-navy); color:#fff; font-size:13px; line-height:18px; padding:6px 10px; display:none; z-index:5; }
+  .error { background:#fff; border-left:6px solid var(--tangerine); padding:16px 20px; }
+  footer { background:var(--spirit-navy); color:#fff; padding:16px 24px; font-size:13px; line-height:18px; font-weight:400; }
+  @media (max-width: 800px) { main { padding:24px 16px 40px; } .kpi { padding:12px 14px; } .kpi .value { font-size:28px; line-height:36px; } .card { padding:16px; } .grid { grid-template-columns:1fr; } .masthead img { width:140px; } .masthead .name { display:none; } .range { margin-left:0; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <img src="/logo.svg" alt="Ontario Tech University"><span class="name">nool</span>
+  <nav aria-label="Dashboard"><a href="/ask">Ask nool</a><a href="/dashboard/logout">Sign out</a></nav>
+</header>
+<main>
+  <div class="head">
+    <div><h1>Ask nool analytics</h1><div class="rule" aria-hidden="true"></div></div>
+    <div class="range" role="group" aria-label="Date range">
+      <button type="button" data-days="7">7 days</button>
+      <button type="button" data-days="30" aria-pressed="true">30 days</button>
+      <button type="button" data-days="90">90 days</button>
+      <button type="button" data-days="365">1 year</button>
+    </div>
+  </div>
+  <p class="note" id="note">Loading…</p>
+  <div id="out"></div>
+</main>
+<footer>Counts only: Ask nool never stores what students type, their IP addresses or any visitor ID. Times are Toronto time.</footer>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+(function () {
+  var TZ = "America/Toronto";
+  var C = { chats: "#003C71", views: "#0077CA" };
+  var out = document.getElementById("out"), note = document.getElementById("note"), tip = document.getElementById("tip");
+  var data = null;
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n) { return (n || 0).toLocaleString("en-CA"); }
+  function pct(a, b) { return b ? Math.round((100 * a) / b) + "%" : "–"; }
+  function sec(ms) { return ms == null ? "–" : (ms / 1000).toFixed(1) + " s"; }
+
+  var dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+  var hourOf = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, hour: "numeric", hourCycle: "h23" });
+  var dayLabel = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, month: "short", day: "numeric" });
+
+  function load(days) {
+    note.textContent = "Loading…";
+    fetch("/dashboard/data?days=" + days, { credentials: "same-origin" })
+      .then(function (r) { if (r.status === 200) return r.json(); if (r.headers.get("content-type").indexOf("html") > -1) { location.reload(); } throw new Error("HTTP " + r.status); })
+      .then(function (d) { data = d; render(); })
+      .catch(function (e) { out.innerHTML = '<div class="error">Couldn\'t load the numbers (' + esc(e.message) + '). Try again in a minute.</div>'; note.textContent = ""; });
+  }
+
+  function kpi(label, value, sub) { return '<div class="kpi"><div class="label">' + label + '</div><div class="value">' + value + '</div><div class="sub">' + (sub || "&nbsp;") + "</div></div>"; }
+
+  function barList(rows, labelKey, empty, colour) {
+    if (!rows.length || !rows.some(function (r) { return r.n; })) return '<p class="empty">' + empty + "</p>";
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }));
+    return '<ul class="bars">' + rows.map(function (r) {
+      return '<li><span class="t" title="' + esc(r[labelKey]) + '">' + esc(r[labelKey]) + '</span><span class="n">' + fmt(r.n) + '</span><span class="track"><span class="fill" style="width:' + (max ? (100 * r.n) / max : 0) + "%;" + (colour ? "background:" + colour : "") + '"></span></span></li>';
+    }).join("") + "</ul>";
+  }
+
+  function card(title, desc, body, wide) { return '<section class="card' + (wide ? " wide" : "") + '"><h2>' + title + "</h2>" + (desc ? '<p class="desc">' + desc + "</p>" : "") + body + "</section>"; }
+
+  // Daily series in Toronto days, filling empty days with zero.
+  function daily() {
+    var map = {}, d = data;
+    d.hourly.forEach(function (r) { var k = dayKey.format(new Date(r.h * 3600000)); map[k] = map[k] || { view: 0, chat: 0 }; map[k][r.kind] += r.n; });
+    var days = [], t = new Date(d.since), end = new Date(d.generatedAt), seen = {};
+    for (; t <= end; t = new Date(t.getTime() + 3600000 * 6)) { var k = dayKey.format(t); if (!seen[k]) { seen[k] = 1; days.push({ key: k, label: dayLabel.format(t), view: (map[k] || {}).view || 0, chat: (map[k] || {}).chat || 0 }); } }
+    return days;
+  }
+
+  function lineChart(el, days) {
+    var W = el.clientWidth || 600, H = 220, L = 36, R = 8, T = 10, B = 26;
+    var max = Math.max(1, Math.max.apply(null, days.map(function (d) { return Math.max(d.view, d.chat); })));
+    var step = Math.pow(10, Math.floor(Math.log10(max))); var top = Math.ceil(max / step) * step;
+    var x = function (i) { return L + (days.length < 2 ? 0 : (i * (W - L - R)) / (days.length - 1)); };
+    var y = function (v) { return T + (H - T - B) * (1 - v / top); };
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" height="' + H + '" role="img" aria-label="Daily visits and questions">';
+    [0, 0.5, 1].forEach(function (f) { var v = Math.round(top * f); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#DAD6D2"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + "</text>"; });
+    var every = Math.max(1, Math.ceil(days.length / Math.max(2, Math.floor(W / 80))));
+    days.forEach(function (d, i) { var last = i === days.length - 1; if ((i % every === 0 && (last || days.length - 1 - i >= every / 2)) || last) s += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === days.length - 1 ? "end" : i === 0 ? "start" : "middle") + '">' + esc(d.label) + "</text>"; });
+    ["view", "chat"].forEach(function (k) {
+      var col = k === "chat" ? C.chats : C.views;
+      s += '<polyline fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round" points="' + days.map(function (d, i) { return x(i) + "," + y(d[k]); }).join(" ") + '"/>';
+    });
+    days.forEach(function (d, i) { s += '<rect class="hit" data-i="' + i + '" x="' + (x(i) - (W - L - R) / Math.max(1, days.length - 1) / 2) + '" y="' + T + '" width="' + Math.max(4, (W - L - R) / Math.max(1, days.length - 1)) + '" height="' + (H - T - B) + '" fill="transparent"/>'; });
+    el.innerHTML = s + "</svg>";
+    el.querySelectorAll(".hit").forEach(function (r) {
+      r.addEventListener("mousemove", function (e) { var d = days[+r.dataset.i]; showTip(e, "<strong>" + esc(d.label) + "</strong><br>" + fmt(d.view) + " visits · " + fmt(d.chat) + " questions"); });
+      r.addEventListener("mouseleave", hideTip);
+    });
+  }
+
+  function hourChart(el) {
+    var hours = new Array(24).fill(0);
+    data.hourly.forEach(function (r) { if (r.kind === "chat") hours[+hourOf.format(new Date(r.h * 3600000)) % 24] += r.n; });
+    var W = el.clientWidth || 600, H = 180, L = 30, B = 24, T = 8, bw = (W - L) / 24;
+    var max = Math.max(1, Math.max.apply(null, hours));
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" height="' + H + '" role="img" aria-label="Questions by hour of day">';
+    hours.forEach(function (n, h) {
+      var bh = ((H - T - B) * n) / max;
+      s += '<rect data-h="' + h + '" x="' + (L + h * bw + 1) + '" y="' + (H - B - bh) + '" width="' + Math.max(1, bw - 2) + '" height="' + Math.max(n ? 2 : 0, bh) + '" fill="' + C.chats + '"/>';
+      if (h % 3 === 0) s += '<text x="' + (L + h * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + (h === 0 ? "12a" : h < 12 ? h + "a" : h === 12 ? "12p" : h - 12 + "p") + "</text>";
+    });
+    s += '<text x="' + (L - 6) + '" y="' + (T + 10) + '" text-anchor="end">' + fmt(max) + '</text><text x="' + (L - 6) + '" y="' + (H - B) + '" text-anchor="end">0</text>';
+    el.innerHTML = s + "</svg>";
+    el.querySelectorAll("rect").forEach(function (r) {
+      r.addEventListener("mousemove", function (e) { var h = +r.dataset.h; showTip(e, "<strong>" + (h % 12 || 12) + ":00 " + (h < 12 ? "a.m." : "p.m.") + "</strong><br>" + fmt(hours[h]) + " questions"); });
+      r.addEventListener("mouseleave", hideTip);
+    });
+  }
+
+  function showTip(e, h) { tip.innerHTML = h; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = e.clientY + 12 + "px"; }
+  function hideTip() { tip.style.display = "none"; }
+
+  var OUTCOME = { answered: "Answered", rate_limited: "Hit the per-person limit", daily_cap: "Hit the daily limit", crisis: "Shown the crisis resources", error: "Error", empty: "Empty message" };
+  var MODEL = { "workers-ai-fallback": "Workers AI (backup)" };
+
+  function render() {
+    var d = data, t = d.totals, chats = t.chat || 0, views = t.view || 0;
+    note.textContent = "Last " + (d.days === 365 ? "year" : d.days + " days") + " · updated " + new Date(d.generatedAt).toLocaleString("en-CA", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" });
+    var answered = d.answered || 0;
+    out.innerHTML =
+      '<div class="kpis">' +
+        kpi("Questions asked", fmt(chats), fmt(answered) + " answered") +
+        kpi("Page visits", fmt(views), fmt(t.agree || 0) + " accepted the disclaimer") +
+        kpi("Questions per visit", views ? (chats / views).toFixed(1) : "–", "") +
+        kpi("Typical answer time", sec(d.latency.median), "90% within " + sec(d.latency.p90)) +
+        kpi("No matching tip sheet", pct(d.noSources, answered), fmt(d.noSources) + " answers without a source") +
+        kpi("Mobile visits", pct(d.devices.mobile, d.devices.mobile + d.devices.desktop), "") +
+      "</div>" +
+      '<div class="grid">' +
+        card("Visits and questions per day", "", '<div class="legend"><span><i style="background:' + C.views + '"></i>Page visits</span><span><i style="background:' + C.chats + '"></i>Questions</span></div><div id="daily"></div>', true) +
+        card("Most-cited tip sheets", "Which SLS tip sheets answers drew on. A good guide to what students are studying.", barList(d.topSources.map(function (r) { return { title: r.title, n: r.n }; }), "title", "No cited tip sheets yet.")) +
+        card("When students ask", "Questions by hour of the day, Toronto time.", '<div id="hours"></div>') +
+        card("Try Asking clicks", "How often each suggested question was used.", barList(d.chips, "chip", "No suggestions clicked yet.")) +
+        card("How questions ended", "", barList(d.outcomes.map(function (r) { return { label: OUTCOME[r.outcome] || r.outcome, n: r.n }; }), "label", "No questions yet.", C.chats)) +
+        card("Where visitors came from", "The site that linked to Ask nool. “direct” means a typed link, bookmark or app.", barList(d.refs.map(function (r) { return { ref: r.ref, n: r.n }; }), "ref", "No visits yet.")) +
+        card("Answer model", "", barList(d.models.map(function (r) { return { m: MODEL[r.model] || r.model, n: r.n }; }), "m", "No answers yet.", C.chats)) +
+        card("AI assistant connections (MCP)", "Tool calls from Claude, ChatGPT and other assistants connected to nool.", barList(d.tools.map(function (r) { return { tool: r.tool, n: r.n }; }), "tool", "No assistant calls yet.")) +
+      "</div>";
+    lineChart(document.getElementById("daily"), daily());
+    hourChart(document.getElementById("hours"));
+  }
+
+  document.querySelectorAll(".range button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".range button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      load(+b.dataset.days);
+    });
+  });
+  var resizeTimer;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (data) render(); }, 150); });
+  load(30);
+})();
+</script>
+</body>
+</html>
