@@ -37,6 +37,7 @@ import landingPage from "../public/index.html";
 import askPage from "../public/ask.html";
 import logoSvg from "../public/logo-reverse-on-future-blue.svg";
 import faviconSvg from "../public/favicon.svg";
+import { logEvent, handleBeacon, handleDashboard, chipFor } from "./analytics.mjs";
 
 const KV_INDEX = "index";
 const KV_BUILT_AT = "index-built-at";
@@ -165,10 +166,11 @@ const PER_IP_LIMIT = 15; // messages
 const PER_IP_WINDOW_MS = 10 * 60 * 1000;
 
 async function overLimit(req, env) {
+  // Returns [message, reason] when the request is over a limit.
   const ip = req.headers.get("cf-connecting-ip") || "unknown";
   const now = Date.now();
   const times = (recent.get(ip) || []).filter((t) => now - t < PER_IP_WINDOW_MS);
-  if (times.length >= PER_IP_LIMIT) return "You're sending messages quickly. Please wait a few minutes and try again.";
+  if (times.length >= PER_IP_LIMIT) return ["You're sending messages quickly. Please wait a few minutes and try again.", "rate_limited"];
   times.push(now);
   recent.set(ip, times);
   if (recent.size > 5000) recent.clear();
@@ -177,31 +179,45 @@ async function overLimit(req, env) {
     const key = `chat-count-${new Date().toISOString().slice(0, 10)}`;
     const count = Number((await env.NOOL_KV.get(key)) || 0);
     const cap = Number(env.DAILY_CAP || 400);
-    if (count >= cap) return "Ask nool has reached its limit for today. Please try again tomorrow, or drop in to Study Hall.";
+    if (count >= cap) return ["Ask nool has reached its limit for today. Please try again tomorrow, or drop in to Study Hall.", "daily_cap"];
     await env.NOOL_KV.put(key, String(count + 1), { expirationTtl: 3 * 24 * 3600 });
   }
   return null;
 }
 
-async function chat(req, env) {
+async function chat(req, env, ctx) {
   let body;
   try {
     body = await req.json();
   } catch {
     return Response.json({ error: "Body must be JSON" }, { status: 400, headers: CORS });
   }
+  // Analytics: counts only. The question itself is never logged; a suggestion chip is
+  // recorded only when the message is exactly one of our own "Try Asking" questions.
+  const msgs = Array.isArray(body.messages) ? body.messages : [];
+  const last = msgs.filter((m) => m?.role === "user").at(-1)?.content;
+  const base = { kind: "chat", chip: chipFor(last), mobile: body.mobile == null ? null : !!body.mobile };
   const limited = await overLimit(req, env);
-  if (limited) return Response.json({ error: limited }, { status: 429, headers: CORS });
+  if (limited) {
+    logEvent(env, ctx, { ...base, outcome: limited[1] });
+    return Response.json({ error: limited[0] }, { status: 429, headers: CORS });
+  }
+  const started = Date.now();
   try {
-    return Response.json(await answer(env, body.messages), { headers: CORS });
+    const result = await answer(env, body.messages);
+    const outcome = result.model === "safety" ? "crisis" : result.model === "none" ? "empty" : "answered";
+    const titles = [...new Set((result.sources || []).map((s) => s.title))];
+    logEvent(env, ctx, { ...base, outcome, model: result.model, latency_ms: Date.now() - started, n_sources: titles.length, sources: titles });
+    return Response.json(result, { headers: CORS });
   } catch (e) {
     console.error("chat failed", e?.message);
+    logEvent(env, ctx, { ...base, outcome: "error", latency_ms: Date.now() - started });
     return Response.json({ error: "Sorry, something went wrong on our end. Please try again." }, { status: 502, headers: CORS });
   }
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
 
     if (pathname === "/admin/index") {
@@ -224,8 +240,18 @@ export default {
 
     await refreshIndex(env);
 
-    if (pathname === "/mcp") return handleHttp(req);
-    if (pathname === "/chat" && req.method === "POST") return chat(req, env);
+    if (pathname === "/mcp") {
+      if (req.method === "POST" && env.DB && ctx?.waitUntil) {
+        // Analytics: which MCP tools assistants call (tool name only, never the arguments).
+        ctx.waitUntil(req.clone().json().then((m) => {
+          for (const c of [].concat(m)) if (c?.method === "tools/call") logEvent(env, ctx, { kind: "mcp", tool: c.params?.name });
+        }).catch(() => {}));
+      }
+      return handleHttp(req);
+    }
+    if (pathname === "/e" && req.method === "POST") return handleBeacon(req, env, ctx);
+    if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return handleDashboard(req, env);
+    if (pathname === "/chat" && req.method === "POST") return chat(req, env, ctx);
     if (pathname === "/admin/ingest" && req.method === "POST") return ingest(req, env);
     if (pathname === "/logo.svg" || pathname === "/favicon.svg" || pathname === "/favicon.ico") {
       return new Response(pathname === "/logo.svg" ? logoSvg : faviconSvg, {
