@@ -34,3 +34,8 @@ DAILY_CAP = "400"
 #   GEMINI_API_KEY  required for Gemini answers (without it, Workers AI answers)
 #   UPLOAD_TOKEN    optional; enables /admin/index and /admin/ingest while set
 #   DASHBOARD_PASSWORD  turns on the analytics dashboard at /dashboard
+#   HOURS_TOKEN     lets apps-script/push-hours.gs send Study Hall hours to /admin/hours
+
+# Keep Worker logs (console.error from /chat failures) so they can be searched in the dashboard.
+[observability]
+enabled = true

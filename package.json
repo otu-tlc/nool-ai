@@ -11,7 +11,8 @@
     "dev": "node scripts/dev-server.mjs",
     "test": "node test/smoke.mjs",
     "bundle": "node scripts/bundle.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test:features": "node scripts/bundle.mjs && node test/worker-local.mjs && node test/features-local.mjs"
   },
   "license": "MIT",
   "dependencies": {
