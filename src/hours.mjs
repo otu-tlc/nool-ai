@@ -27,9 +27,9 @@ const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const SCHEDULE_URL = "https://tlc.ontariotechu.ca/student-learning-support/";
 
-// Questions that should get the live hours in Hunter's prompt.
+// Questions that should get the live hours in Hunter's prompt (hours words, or a written date).
 export const HOURS_RE =
-  /\b(open|opens|opening|close[sd]?|closing|hours?|study ?hall|drop[- ]?in|today|tonight|tomorrow|right now|now|when|schedule|available|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|this week|next week|google meet|meet link|online room)\b/i;
+  /\b(open|opens|opening|close[sd]?|closing|hours?|study ?hall|drop[- ]?in|today|tonight|tomorrow|right now|now|when|schedule|available|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|this week|next week|google meet|meet link|online room)\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\/\d{1,2}\b|\b\d{4}-\d{2}-\d{2}\b/i;
 
 // ---------- Parsing the sheet ----------
 
@@ -160,18 +160,71 @@ const describe = (s, links) => {
   return `${s.subject}: ${fmtRange(s)}, ${s.cancelled ? "CANCELLED" : where}${s.changed && !s.cancelled ? " (changed from the usual)" : ""}`;
 };
 
+// ---------- Specific dates a student asks about ----------
+
+const MONTH_IDX = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
+const MONTH_RE = "(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\\.?";
+
+/**
+ * Calendar dates written in a question ("January 12", "Jan 12th", "12 January", "1/12",
+ * "2027-01-12"), as YYYY-MM-DD. A date with no year means the next one to come, so in
+ * December "January 12" is next January. Numbers like 1/12 are read month/day. At most 3.
+ */
+export function datesMentioned(text, ms = Date.now()) {
+  const today = torontoNow(ms).date;
+  const thisYear = Number(today.slice(0, 4));
+  const out = new Set();
+  const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const add = (y, m, d) => {
+    if (!(m >= 0 && m <= 11) || !(d >= 1 && d <= 31)) return;
+    let date = iso(y ?? thisYear, m, d);
+    if (y == null && date < today) date = iso(thisYear + 1, m, d);
+    if (new Date(date + "T12:00:00Z").toISOString().slice(0, 10) !== date) return; // e.g. February 30
+    if (date >= today) out.add(date);
+  };
+  const t = String(text || "");
+  // Lowercase "may" is usually the verb ("I may 2..."), so only "May" counts as the month.
+  const verb = (w) => w === "may";
+  for (const m of t.matchAll(new RegExp(`\\b${MONTH_RE}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4})\\b)?`, "gi")))
+    if (!verb(m[1])) add(m[3] ? Number(m[3]) : null, MONTH_IDX[m[1].toLowerCase()], Number(m[2]));
+  for (const m of t.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_RE}(?:,?\\s+(\\d{4})\\b)?`, "gi")))
+    if (!verb(m[2])) add(m[3] ? Number(m[3]) : null, MONTH_IDX[m[2].toLowerCase()], Number(m[1]));
+  for (const m of t.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) add(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  for (const m of t.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/g)) add(m[3] ? Number(m[3]) : null, Number(m[1]) - 1, Number(m[2]));
+  return [...out].sort().slice(0, 3);
+}
+
+/** The last date the sheet has regular hours for; later dates aren't posted yet. */
+export function coverageEnd(data) {
+  return data.regular.reduce((max, r) => (r.to > max ? r.to : max), "");
+}
+
 /** The text block Hunter answers hours questions from, or null when there's no fresh data. */
-export function promptBlock(data, ms = Date.now()) {
+export function promptBlock(data, ms = Date.now(), askedDates = []) {
   if (!data?.regular?.length || !data.updatedAt || ms - Date.parse(data.updatedAt) > STALE_MS) return null;
   const st = status(data, ms);
   const lines = [
     `LIVE STUDY HALL HOURS (official SLS schedule, including cancellations and changes; right now it is ${fmtDay(st.now.date)}, ${fmtTime(st.now.min)} Eastern time).`,
-    "In person means Study Hall, SHA 229 (one room, a table per subject, find yours by its banner). Online means that subject's Google Meet room.",
+    "In person means Study Hall, SHA 229 (second floor of Shawenjigewining Hall, northeast corner; one room, a table per subject, find yours by its banner). Online means that subject's Google Meet room.",
     st.openNow.length ? "Open right now: " + st.openNow.map((s) => `${s.subject} (${s.mode === "online" ? "online" : "in person"} until ${fmtTime(s.end)})`).join("; ") + "." : "Nothing is open right now.",
   ];
   for (const d of st.days) {
     const list = d.sessions.map((s) => "  - " + describe(s, st.links));
     lines.push(`${d.label}${d.today ? " (today)" : ""}:`, ...(list.length ? list : ["  - no Study Hall"]));
+  }
+  const inWeek = new Set(st.days.map((d) => d.date));
+  const later = askedDates.filter((d) => !inWeek.has(d));
+  if (later.length) {
+    const end = coverageEnd(data);
+    lines.push("Dates the student asked about:");
+    for (const date of later) {
+      if (date > end) {
+        lines.push(`${fmtDay(date)}:`, `  - hours for this date are not posted yet (the schedule runs to ${fmtDay(end)}). Do not state or guess hours; link the schedule.`);
+        continue;
+      }
+      const list = sessionsOn(data, date).map((s) => "  - " + describe(s, st.links));
+      lines.push(`${fmtDay(date)}:`, ...(list.length ? list : ["  - no Study Hall"]));
+    }
   }
   return lines.join("\n");
 }

@@ -18,9 +18,9 @@
 // Privacy: questions are sent to the model provider to answer them, but
 // this code never logs or stores them. Keep it that way.
 
-import { SLS_GUIDE, CRISIS_MESSAGE, looksLikeCrisis } from "./sls-guide.mjs";
+import { SLS_CORE, SLS_GUIDE, SLS_RE, CRISIS_MESSAGE, looksLikeCrisis } from "./sls-guide.mjs";
 import { searchKB } from "./kvstore.mjs";
-import { HOURS_RE, loadHours, promptBlock } from "./hours.mjs";
+import { HOURS_RE, loadHours, promptBlock, datesMentioned } from "./hours.mjs";
 
 export const EMBED_MODEL = "@cf/baai/bge-base-en-v1.5"; // 768 dimensions
 const FALLBACK_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -54,7 +54,7 @@ Boundaries:
 - If a student seems to be in distress or at risk, stop and reply only with: [[CRISIS]]
 - Never ask for or repeat personal information such as student numbers.
 
-${SLS_GUIDE}`;
+${SLS_CORE}`;
 
 /**
  * An error that records which step of answering failed (search, gemini, workers-ai),
@@ -118,13 +118,13 @@ export async function retrieve(env, query) {
     });
 }
 
-export function buildSystemPrompt(passages, hours = null) {
+export function buildSystemPrompt(passages, hours = null, slsDetails = false) {
   const sources = passages.length
     ? passages
         .map((p, i) => `[${i + 1}] ${p.title}${p.heading ? " — " + p.heading : ""} (${p.type}; ${p.url})\n${p.text}`)
         .join("\n\n")
     : "(No matching nool sources for this question.)";
-  return `${SYSTEM_RULES}${hours ? "\n\n" + hours : ""}\n\nSOURCES:\n${sources}`;
+  return `${SYSTEM_RULES}${slsDetails ? "\n\n" + SLS_GUIDE : ""}${hours ? "\n\n" + hours : ""}\n\nSOURCES:\n${sources}`;
 }
 
 /** Reads a server-sent-events stream and calls onData with each "data:" payload. */
@@ -238,9 +238,10 @@ export async function answer(env, messages, opts = {}) {
   const query = retrievalQuery(history);
   const [passages, hours] = await Promise.all([
     step("search", () => retrieve(env, query)),
-    HOURS_RE.test(query) ? loadHours(env).then((d) => (d ? promptBlock(d) : null)).catch(() => null) : null,
+    HOURS_RE.test(query) ? loadHours(env).then((d) => (d ? promptBlock(d, Date.now(), datesMentioned(query)) : null)).catch(() => null) : null,
   ]);
-  const system = buildSystemPrompt(passages, hours);
+  // Full SLS details only for questions about SLS or hours; course questions get the short basics.
+  const system = buildSystemPrompt(passages, hours, SLS_RE.test(query) || HOURS_RE.test(query));
   const useGemini = Boolean(env.GEMINI_API_KEY);
   let text = useGemini
     ? await step("gemini", () => callGemini(env, system, history, opts.onDelta))
