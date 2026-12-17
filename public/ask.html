@@ -136,7 +136,11 @@
   footer a { color:#fff; }
 
   @media (max-width: 800px) {
-    body { min-height:auto; }
+    /* On phones the whole page scrolls, so nothing is locked to the screen height;
+       otherwise a long chat spills past the body and the footer lands on top of it. */
+    html, body { height:auto; }
+    body { min-height:100vh; min-height:100dvh; }
+    .page, .chat { min-height:auto; }
     .masthead { padding:0 16px; min-height:64px; } .brand img { width:150px; } .brand span, .masthead nav { display:none; }
     .crumbs { padding:8px 16px; }
     .page { display:block; }
