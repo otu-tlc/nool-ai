@@ -56,6 +56,11 @@ await (await post("/chat", { messages: [{ role: "user", content: "Is Math Study 
 assert.ok(lastSystem.includes("LIVE STUDY HALL HOURS (official") && lastSystem.includes("CANCELLED"), "hours block in prompt");
 await (await post("/chat", { messages: [{ role: "user", content: "Explain the chain rule for derivatives" }] })).json();
 assert.ok(!lastSystem.includes("LIVE STUDY HALL HOURS (official"), "no hours block for course questions");
+assert.ok(!lastSystem.includes("SLS DETAILS. Use only") && lastSystem.includes("SLS) BASICS"), "course questions get only the short SLS basics");
+await (await post("/chat", { messages: [{ role: "user", content: "My QuadC account is frozen, what do I do?" }] })).json();
+assert.ok(lastSystem.includes("SLS DETAILS. Use only") && lastSystem.includes("freeze the student's QuadC account"), "SLS questions get the full details");
+await (await post("/chat", { messages: [{ role: "user", content: "Is Math Study Hall open on December 31, 2099?" }] })).json();
+assert.ok(lastSystem.includes("Dates the student asked about:") && lastSystem.includes("not posted yet"), "far-off date is flagged, not guessed");
 console.log("HOURS IN PROMPT: ok");
 
 // ---------- Streaming (Workers AI backup) ----------
